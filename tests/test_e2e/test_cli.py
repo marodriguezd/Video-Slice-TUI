@@ -1,10 +1,8 @@
 """End-to-end CLI tests."""
 
-import pytest
+import os
 import subprocess
 import sys
-import os
-
 
 # Go up 3 levels: tests/test_e2e/test_cli.py -> tests -> project_root
 PROJECT_ROOT = os.path.dirname(
@@ -79,7 +77,9 @@ class TestImports:
             [
                 sys.executable,
                 "-c",
-                "from logic import parse_time, format_hhmmss, get_video_duration, run_ffmpeg, clean_video_path, Range, get_default_output_path, build_cut_command",
+                "from logic import parse_time, format_hhmmss, get_video_duration, "
+                "run_ffmpeg, clean_video_path, Range, get_default_output_path, "
+                "build_cut_command",
             ],
             capture_output=True,
             text=True,
@@ -95,7 +95,9 @@ class TestImports:
             [
                 sys.executable,
                 "-c",
-                "from ui.screens.clipper_screen import ClipperScreen; from ui.screens.splitter_screen import SplitterScreen; from ui.screens.merger_screen import MergerScreen",
+                "from ui.screens.clipper_screen import ClipperScreen; "
+                "from ui.screens.splitter_screen import SplitterScreen; "
+                "from ui.screens.merger_screen import MergerScreen",
             ],
             capture_output=True,
             text=True,

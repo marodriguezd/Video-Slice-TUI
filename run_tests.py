@@ -9,9 +9,10 @@ Usage:
     python run_tests.py --verbose    # Run with verbose output
 """
 
+import importlib.util
+import os
 import subprocess
 import sys
-import os
 
 
 def run_tests(args=None):
@@ -47,12 +48,9 @@ def run_quick_tests():
 
 def run_with_coverage():
     """Run tests with coverage report."""
-    try:
-        import pytest_cov
-    except ImportError:
+    if importlib.util.find_spec("pytest_cov") is None:
         print("Installing pytest-cov...")
         subprocess.run([sys.executable, "-m", "pip", "install", "pytest-cov"])
-        import pytest_cov
 
     return run_tests(
         [

@@ -1,18 +1,20 @@
+import asyncio
 import os
 import threading
-import asyncio
-import customtkinter as ctk
 from tkinter import filedialog, messagebox
+
+import customtkinter as ctk
+
 from logic.ffmpeg_builder import (
+    COMPRESSOR_OUTPUT_NAME,
     QUALITY_PROFILES,
     build_output_filename,
     build_transcode_command,
     is_supported_media_file,
     list_media_files_from_directory,
-    COMPRESSOR_OUTPUT_NAME,
 )
-from logic.ffmpeg_utils import run_ffmpeg_with_progress, get_video_duration
-from logic.output_utils import validate_output_path, ensure_output_dir_verbose
+from logic.ffmpeg_utils import get_video_duration, run_ffmpeg_with_progress
+from logic.output_utils import ensure_output_dir_verbose, validate_output_path
 from ui.preferences import get_last_media_dir, set_last_media_dir
 
 # Display label -> QUALITY_PROFILES key, built from the profiles themselves
@@ -44,30 +46,46 @@ class CompressorGUI(ctk.CTkFrame):
         self.grid_rowconfigure(3, weight=1)  # Queue area expands
 
         # Title
-        self.label = ctk.CTkLabel(self, text="Video Compressor", font=ctk.CTkFont(size=24, weight="bold"))
+        self.label = ctk.CTkLabel(
+            self, text="Video Compressor", font=ctk.CTkFont(size=24, weight="bold")
+        )
         self.label.grid(row=0, column=0, padx=20, pady=(20, 10))
 
         # Controls Area
         self.controls_frame = ctk.CTkFrame(self)
         self.controls_frame.grid(row=1, column=0, padx=20, pady=10, sticky="ew")
 
-        self.add_files_button = ctk.CTkButton(self.controls_frame, text="Add Files", command=self._add_files_dialog)
+        self.add_files_button = ctk.CTkButton(
+            self.controls_frame, text="Add Files", command=self._add_files_dialog
+        )
         self.add_files_button.grid(row=0, column=0, padx=10, pady=10)
 
-        self.add_folder_button = ctk.CTkButton(self.controls_frame, text="Add Folder", command=self._add_folder_dialog)
+        self.add_folder_button = ctk.CTkButton(
+            self.controls_frame, text="Add Folder", command=self._add_folder_dialog
+        )
         self.add_folder_button.grid(row=0, column=1, padx=10, pady=10)
 
-        self.clear_button = ctk.CTkButton(self.controls_frame, text="Clear Queue", fg_color="transparent", border_width=2, command=self._clear_queue)
+        self.clear_button = ctk.CTkButton(
+            self.controls_frame,
+            text="Clear Queue",
+            fg_color="transparent",
+            border_width=2,
+            command=self._clear_queue,
+        )
         self.clear_button.grid(row=0, column=2, padx=10, pady=10)
 
         self.recursive_var = ctk.BooleanVar(value=True)
-        self.recursive_check = ctk.CTkCheckBox(self.controls_frame, text="Include subfolders", variable=self.recursive_var)
+        self.recursive_check = ctk.CTkCheckBox(
+            self.controls_frame, text="Include subfolders", variable=self.recursive_var
+        )
         self.recursive_check.grid(row=0, column=3, padx=10, pady=10)
 
         self.controls_frame.grid_columnconfigure(4, weight=1)
 
         # Queue Label
-        self.queue_label = ctk.CTkLabel(self, text="Files to Compress:", font=ctk.CTkFont(weight="bold"))
+        self.queue_label = ctk.CTkLabel(
+            self, text="Files to Compress:", font=ctk.CTkFont(weight="bold")
+        )
         self.queue_label.grid(row=2, column=0, padx=20, pady=(10, 0), sticky="w")
 
         # Queue Display (Scrollable Frame)
@@ -82,7 +100,9 @@ class CompressorGUI(ctk.CTkFrame):
         self.format_label = ctk.CTkLabel(self.options_frame, text="Format:")
         self.format_label.grid(row=0, column=0, padx=(10, 5), pady=10)
         self.format_var = ctk.StringVar(value="mp4")
-        self.format_menu = ctk.CTkOptionMenu(self.options_frame, values=FORMAT_VALUES, variable=self.format_var)
+        self.format_menu = ctk.CTkOptionMenu(
+            self.options_frame, values=FORMAT_VALUES, variable=self.format_var
+        )
         self.format_menu.grid(row=0, column=1, padx=5, pady=10)
 
         self.quality_label = ctk.CTkLabel(self.options_frame, text="Quality:")
@@ -91,13 +111,17 @@ class CompressorGUI(ctk.CTkFrame):
             label for label, key in QUALITY_LABELS.items() if key == "balanced"
         )
         self.quality_var = ctk.StringVar(value=default_quality)
-        self.quality_menu = ctk.CTkOptionMenu(self.options_frame, values=list(QUALITY_LABELS), variable=self.quality_var)
+        self.quality_menu = ctk.CTkOptionMenu(
+            self.options_frame, values=list(QUALITY_LABELS), variable=self.quality_var
+        )
         self.quality_menu.grid(row=0, column=3, padx=5, pady=10)
 
         self.preset_label = ctk.CTkLabel(self.options_frame, text="Speed:")
         self.preset_label.grid(row=0, column=4, padx=(10, 5), pady=10)
         self.preset_var = ctk.StringVar(value="medium")
-        self.preset_menu = ctk.CTkOptionMenu(self.options_frame, values=PRESET_VALUES, variable=self.preset_var)
+        self.preset_menu = ctk.CTkOptionMenu(
+            self.options_frame, values=PRESET_VALUES, variable=self.preset_var
+        )
         self.preset_menu.grid(row=0, column=5, padx=5, pady=10)
 
         self.suffix_label = ctk.CTkLabel(self.options_frame, text="Suffix:")
@@ -107,7 +131,13 @@ class CompressorGUI(ctk.CTkFrame):
         self.suffix_entry.grid(row=0, column=7, padx=5, pady=10)
 
         # Export Area
-        self.export_button = ctk.CTkButton(self, text="START BATCH", font=ctk.CTkFont(size=16, weight="bold"), height=40, command=self._start_batch)
+        self.export_button = ctk.CTkButton(
+            self,
+            text="START BATCH",
+            font=ctk.CTkFont(size=16, weight="bold"),
+            height=40,
+            command=self._start_batch,
+        )
         self.export_button.grid(row=5, column=0, padx=20, pady=10, sticky="ew")
 
         self.progress_bar = ctk.CTkProgressBar(self)
@@ -145,10 +175,19 @@ class CompressorGUI(ctk.CTkFrame):
             filenames = filedialog.askopenfilenames(
                 initialdir=initial_dir,
                 title="Select Media Files to Compress",
-                filetypes=(("Media files", "*.mp4 *.mkv *.avi *.mov *.m4v *.webm *.mp3 *.wav *.flac *.m4a *.ogg *.aac"), ("all files", "*.*"))
+                filetypes=(
+                    (
+                        "Media files",
+                        "*.mp4 *.mkv *.avi *.mov *.m4v *.webm *.mp3 *.wav "
+                        "*.flac *.m4a *.ogg *.aac",
+                    ),
+                    ("all files", "*.*"),
+                ),
             )
         except Exception as error:
-            messagebox.showerror("File chooser error", f"Could not open the media picker:\n{error}")
+            messagebox.showerror(
+                "File chooser error", f"Could not open the media picker:\n{error}"
+            )
             return
         if filenames:
             self.add_files(list(filenames))
@@ -158,11 +197,12 @@ class CompressorGUI(ctk.CTkFrame):
         initial_dir = get_last_media_dir() or os.path.expanduser("~")
         try:
             directory = filedialog.askdirectory(
-                initialdir=initial_dir,
-                title="Select Folder with Media Files"
+                initialdir=initial_dir, title="Select Folder with Media Files"
             )
         except Exception as error:
-            messagebox.showerror("Folder chooser error", f"Could not open the folder picker:\n{error}")
+            messagebox.showerror(
+                "Folder chooser error", f"Could not open the folder picker:\n{error}"
+            )
             return
         if directory:
             found = list_media_files_from_directory(
@@ -172,7 +212,9 @@ class CompressorGUI(ctk.CTkFrame):
                 self.add_files(found)
                 set_last_media_dir(directory)
             else:
-                self.status_label.configure(text="No supported media files in that folder")
+                self.status_label.configure(
+                    text="No supported media files in that folder"
+                )
 
     def _clear_queue(self):
         self.media_list = []
@@ -191,10 +233,17 @@ class CompressorGUI(ctk.CTkFrame):
             row.grid(row=i, column=0, padx=5, pady=2, sticky="ew")
             row.grid_columnconfigure(0, weight=1)
 
-            lbl = ctk.CTkLabel(row, text=f"{i+1}. {os.path.basename(path)}")
+            lbl = ctk.CTkLabel(row, text=f"{i + 1}. {os.path.basename(path)}")
             lbl.grid(row=0, column=0, padx=10, pady=5, sticky="w")
 
-            del_btn = ctk.CTkButton(row, text="X", width=30, fg_color="#aa0000", hover_color="#880000", command=lambda idx=i: self._remove_item(idx))
+            del_btn = ctk.CTkButton(
+                row,
+                text="X",
+                width=30,
+                fg_color="#aa0000",
+                hover_color="#880000",
+                command=lambda idx=i: self._remove_item(idx),
+            )
             del_btn.grid(row=0, column=1, padx=5, pady=5)
 
             # Bind scroll events to row and its children
@@ -284,13 +333,19 @@ class CompressorGUI(ctk.CTkFrame):
         self.clear_button.configure(state="disabled")
         self.progress_bar.set(0)
 
-        threading.Thread(target=self._run_processing, args=(list(self.media_list), out_dir, settings), daemon=True).start()
+        threading.Thread(
+            target=self._run_processing,
+            args=(list(self.media_list), out_dir, settings),
+            daemon=True,
+        ).start()
 
     def _run_processing(self, queue, out_dir, settings):
         loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
         try:
-            self._batch_result = loop.run_until_complete(self._process_async(queue, out_dir, settings))
+            self._batch_result = loop.run_until_complete(
+                self._process_async(queue, out_dir, settings)
+            )
         finally:
             loop.close()
             self.is_processing = False
@@ -304,7 +359,9 @@ class CompressorGUI(ctk.CTkFrame):
 
         for idx, input_path in enumerate(queue, start=1):
             out_name = build_output_filename(
-                input_path, suffix=settings["suffix"], extension=f".{settings['out_format']}"
+                input_path,
+                suffix=settings["suffix"],
+                extension=f".{settings['out_format']}",
             )
             out_path = os.path.join(out_dir, out_name)
 
@@ -323,7 +380,10 @@ class CompressorGUI(ctk.CTkFrame):
             def update_file_progress(ratio, idx=idx, input_path=input_path):
                 global_ratio = ((idx - 1) + ratio) / total
                 self.after(0, lambda p=global_ratio: self.progress_bar.set(p))
-                self._log(f"Processing {idx}/{total}: {os.path.basename(input_path)} ({int(global_ratio * 100)}%)")
+                self._log(
+                    f"Processing {idx}/{total}: {os.path.basename(input_path)} "
+                    f"({int(global_ratio * 100)}%)"
+                )
 
             self._log(f"Processing {idx}/{total}: {os.path.basename(input_path)}")
             success = await run_ffmpeg_with_progress(
@@ -337,16 +397,24 @@ class CompressorGUI(ctk.CTkFrame):
 
             if success:
                 completed += 1
-                if os.path.exists(input_path) and os.path.exists(out_path):
-                    if os.path.getsize(out_path) >= os.path.getsize(input_path):
-                        not_smaller += 1
+                if (
+                    os.path.exists(input_path)
+                    and os.path.exists(out_path)
+                    and os.path.getsize(out_path) >= os.path.getsize(input_path)
+                ):
+                    not_smaller += 1
             else:
                 failed += 1
 
             progress = idx / total
             self.after(0, lambda p=progress: self.progress_bar.set(p))
 
-        return {"completed": completed, "failed": failed, "not_smaller": not_smaller, "total": total}
+        return {
+            "completed": completed,
+            "failed": failed,
+            "not_smaller": not_smaller,
+            "total": total,
+        }
 
     def _on_processing_finished(self):
         self.export_button.configure(state="normal")
@@ -361,7 +429,9 @@ class CompressorGUI(ctk.CTkFrame):
         total = result.get("total", 0)
 
         if failed == 0 and not_smaller == 0:
-            messagebox.showinfo("Success", f"Batch completed: {completed}/{total} file(s) processed.")
+            messagebox.showinfo(
+                "Success", f"Batch completed: {completed}/{total} file(s) processed."
+            )
             self.status_label.configure(text="Ready")
         elif failed == 0:
             messagebox.showwarning(
@@ -369,7 +439,9 @@ class CompressorGUI(ctk.CTkFrame):
                 f"Batch completed: {completed}/{total} file(s) processed.\n"
                 f"{not_smaller} output(s) are not smaller than their source.",
             )
-            self.status_label.configure(text=f"Done: {not_smaller} output(s) not smaller than source")
+            self.status_label.configure(
+                text=f"Done: {not_smaller} output(s) not smaller than source"
+            )
         else:
             messagebox.showwarning(
                 "Completed with errors",

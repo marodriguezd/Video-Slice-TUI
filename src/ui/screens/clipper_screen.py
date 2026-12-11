@@ -1,34 +1,34 @@
 """Clipper screen for Video Slice TUI."""
 
+import os
+
+from textual import work
 from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.widgets import (
     Button,
+    Checkbox,
+    DataTable,
     Input,
     Label,
-    Static,
-    DataTable,
-    Checkbox,
     ProgressBar,
+    Static,
 )
-from textual import work
-import asyncio
-import os
 
-from ui.components import ScreenBase
 from logic import (
-    parse_time,
-    format_hhmmss,
-    run_ffmpeg,
-    Range,
-    clean_video_path,
-    get_output_directory,
-    validate_output_path,
-    ensure_output_dir_verbose,
-    build_cut_command,
-    generate_clip_filename,
     CLIPPER_OUTPUT_NAME,
+    Range,
+    build_cut_command,
+    clean_video_path,
+    ensure_output_dir_verbose,
+    format_hhmmss,
+    generate_clip_filename,
+    get_output_directory,
+    parse_time,
+    run_ffmpeg,
+    validate_output_path,
 )
+from ui.components import ScreenBase
 
 
 class ClipperScreen(ScreenBase):
@@ -225,7 +225,9 @@ class ClipperScreen(ScreenBase):
 
         success, error_msg = ensure_output_dir_verbose(out_dir)
         if not success:
-            self.show_status(f"❌ Could not create output directory: {error_msg}", "error")
+            self.show_status(
+                f"❌ Could not create output directory: {error_msg}", "error"
+            )
             return
 
         use_reencode = self.reencode_cb.value

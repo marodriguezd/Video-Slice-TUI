@@ -1,7 +1,7 @@
 """Utilities for output path handling."""
 
-import os
 import errno
+import os
 
 
 def get_default_output_path(source_path: str | None, folder_name: str) -> str:
@@ -30,7 +30,7 @@ def validate_output_path(path: str) -> tuple[bool, str]:
         if parent == check:
             break
         check = parent
-    
+
     if check and os.path.exists(check):
         if not os.access(check, os.W_OK):
             return False, f"Folder is not writable: {check}"
@@ -40,26 +40,24 @@ def validate_output_path(path: str) -> tuple[bool, str]:
 
 def ensure_output_dir(path: str) -> bool:
     """Create output directory if needed. Returns True on success.
-    
+
     For detailed error messages, use ensure_output_dir_verbose().
     """
     if os.path.exists(path):
-        if not os.access(path, os.W_OK):
-            return False
-        return True
-    
+        return os.access(path, os.W_OK)
+
     try:
         os.makedirs(path, exist_ok=True)
         return True
     except PermissionError:
         return False
-    except OSError as e:
+    except OSError:
         return False
 
 
 def ensure_output_dir_verbose(path: str) -> tuple[bool, str]:
     """Create output directory if needed. Returns (success, error_message).
-    
+
     Use this when you need detailed error information.
     For simple success/failure, use ensure_output_dir().
     """
@@ -67,7 +65,7 @@ def ensure_output_dir_verbose(path: str) -> tuple[bool, str]:
         if not os.access(path, os.W_OK):
             return False, f"Directory is not writable: {path}"
         return True, ""
-    
+
     try:
         os.makedirs(path, exist_ok=True)
         return True, ""

@@ -19,7 +19,7 @@ def load_preferences(path: str | None = None) -> dict[str, Any]:
     """Load preferences from disk."""
     pref_path = path or get_preferences_path()
     try:
-        with open(pref_path, "r", encoding="utf-8") as f:
+        with open(pref_path, encoding="utf-8") as f:
             data = json.load(f)
             if isinstance(data, dict):
                 return data

@@ -2,7 +2,6 @@
 
 import os
 
-
 CLIPPER_OUTPUT_NAME = "clips_output"
 SPLITTER_OUTPUT_NAME = "clips_output"
 MERGER_OUTPUT_NAME = "merged_output"
@@ -204,7 +203,9 @@ def is_supported_media_file(path: str) -> bool:
     return os.path.splitext(path)[1].lower() in SUPPORTED_MEDIA_EXTENSIONS
 
 
-def list_media_files_from_directory(directory: str, recursive: bool = True) -> list[str]:
+def list_media_files_from_directory(
+    directory: str, recursive: bool = True
+) -> list[str]:
     """List supported media files inside a directory."""
     if not os.path.isdir(directory):
         return []

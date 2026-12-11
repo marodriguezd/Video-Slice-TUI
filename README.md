@@ -3,7 +3,7 @@
 [![Python 3.14+](https://img.shields.io/badge/python-3.14+-blue.svg)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/github/license/marodriguezd/VideoSuite-TUI)](LICENSE)
 [![FFmpeg](https://img.shields.io/badge/FFmpeg-Required-green.svg)](https://ffmpeg.org/)
-[![Tests](https://img.shields.io/badge/Tests-137%20passed-green.svg)](#-testing)
+[![Tests](https://img.shields.io/badge/Tests-150%20passed-green.svg)](#-testing)
 
 **VideoSuite TUI** is a modern, high-performance video suite designed for effortless video manipulation. Built with [Textual](https://github.com/Textualize/textual) for the terminal and CustomTkinter for the desktop, it provides a suite of professional tools—Clipper, Splitter, Merger, and Compressor—powered by the robust FFmpeg engine.
 
@@ -104,7 +104,7 @@ The TUI and desktop GUI both open native file and folder pickers. The TUI falls 
 
 ## 🧪 Testing
 
-The project includes a test suite covering unit, integration, and E2E scenarios. Last verified run (Python 3.14, Linux, under Xvfb): **137 passed, 12 skipped**. In a headless run without `$DISPLAY`, the 8 GUI scroll tests error out at window creation (they pass with a display, e.g. `xvfb-run -a python -m pytest tests/ -q`); CI installs `python3-tk` + `xvfb` and runs the suite under `xvfb-run`.
+The project includes a test suite covering unit, integration, E2E, and guardrail scenarios. Verification is one command — `./gauntlet.sh` (ruff format check, ruff lint, guardrail tests, full suite) — and CI runs exactly that command on every pull request. Last verified run (Python 3.14, Linux, under Xvfb): **150 passed, 12 skipped**. In a headless run without `$DISPLAY`, the 8 GUI scroll tests error out at window creation (they pass with a display); the gauntlet runs the suite under `xvfb-run` automatically when no display is present.
 
 ### Run all tests:
 ```bash

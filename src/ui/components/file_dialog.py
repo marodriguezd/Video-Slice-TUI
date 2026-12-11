@@ -1,8 +1,9 @@
 """Native file selectors shared by the Textual and desktop interfaces."""
 
-from collections.abc import Callable
+import contextlib
 import os
 import threading
+from collections.abc import Callable
 
 
 def open_native_dialog(
@@ -26,13 +27,15 @@ def open_native_dialog(
             import tkinter as tk
             from tkinter import filedialog
 
-            start_dir = initialdir if initialdir and os.path.isdir(initialdir) else os.path.expanduser("~")
+            start_dir = (
+                initialdir
+                if initialdir and os.path.isdir(initialdir)
+                else os.path.expanduser("~")
+            )
             root = tk.Tk()
             root.withdraw()
-            try:
+            with contextlib.suppress(tk.TclError):
                 root.attributes("-topmost", True)
-            except tk.TclError:
-                pass
             root.update_idletasks()
             root.lift()
             root.focus_force()
@@ -50,7 +53,11 @@ def open_native_dialog(
                     "initialdir": start_dir,
                     "title": title,
                     "filetypes": [
-                        ("Video and audio", "*.mp4 *.mkv *.avi *.mov *.m4v *.mp3 *.wav *.flac *.m4a *.ogg"),
+                        (
+                            "Video and audio",
+                            "*.mp4 *.mkv *.avi *.mov *.m4v *.mp3 *.wav "
+                            "*.flac *.m4a *.ogg",
+                        ),
                         ("All files", "*.*"),
                     ],
                 }
@@ -77,10 +84,8 @@ def open_native_dialog(
                 pass
         finally:
             if root is not None:
-                try:
+                with contextlib.suppress(Exception):
                     root.destroy()
-                except Exception:
-                    pass
 
     threading.Thread(target=run_dialog, name="native-file-dialog", daemon=True).start()
 
@@ -89,7 +94,7 @@ def open_file_dialog(multi: bool = False, title: str = "Select a video"):
     """Open a file dialog and return selected path(s)."""
     import tkinter as tk
     from tkinter import filedialog
-    
+
     root = tk.Tk()
     root.withdraw()
     try:
@@ -98,7 +103,11 @@ def open_file_dialog(multi: bool = False, title: str = "Select a video"):
                 parent=root,
                 title=title,
                 filetypes=[
-                    ("Video and audio", "*.mp4 *.avi *.mov *.mkv *.wmv *.flv *.m4v *.mp3 *.wav *.flac *.m4a *.ogg"),
+                    (
+                        "Video and audio",
+                        "*.mp4 *.avi *.mov *.mkv *.wmv *.flv *.m4v "
+                        "*.mp3 *.wav *.flac *.m4a *.ogg",
+                    ),
                     ("All files", "*.*"),
                 ],
             )
@@ -107,7 +116,11 @@ def open_file_dialog(multi: bool = False, title: str = "Select a video"):
             parent=root,
             title=title,
             filetypes=[
-                ("Video and audio", "*.mp4 *.avi *.mov *.mkv *.wmv *.flv *.m4v *.mp3 *.wav *.flac *.m4a *.ogg"),
+                (
+                    "Video and audio",
+                    "*.mp4 *.avi *.mov *.mkv *.wmv *.flv *.m4v "
+                    "*.mp3 *.wav *.flac *.m4a *.ogg",
+                ),
                 ("All files", "*.*"),
             ],
         )

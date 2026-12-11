@@ -1,13 +1,12 @@
 """Tests for ffmpeg_builder module."""
 
-import pytest
 from logic import (
-    build_cut_command,
-    build_concat_command,
-    generate_clip_filename,
     CLIPPER_OUTPUT_NAME,
-    SPLITTER_OUTPUT_NAME,
     MERGER_OUTPUT_NAME,
+    SPLITTER_OUTPUT_NAME,
+    build_concat_command,
+    build_cut_command,
+    generate_clip_filename,
 )
 
 

@@ -1,20 +1,21 @@
 """Merger screen for Video Slice TUI."""
 
-from textual.app import ComposeResult
-from textual.containers import Horizontal, Vertical
-from textual.widgets import Button, Static, DataTable, Label, ProgressBar, Input
-from textual import work
-import asyncio
+import contextlib
 import os
 
-from ui.components import ScreenBase
+from textual import work
+from textual.app import ComposeResult
+from textual.containers import Horizontal, Vertical
+from textual.widgets import Button, DataTable, Input, Label, ProgressBar, Static
+
 from logic import (
+    MERGER_OUTPUT_NAME,
+    build_concat_command,
+    ensure_output_dir_verbose,
     run_ffmpeg,
     validate_output_path,
-    ensure_output_dir_verbose,
-    build_concat_command,
-    MERGER_OUTPUT_NAME,
 )
+from ui.components import ScreenBase
 
 
 class MergerScreen(ScreenBase):
@@ -217,7 +218,9 @@ class MergerScreen(ScreenBase):
 
         success, error_msg = ensure_output_dir_verbose(out_dir)
         if not success:
-            self.show_status(f"❌ Could not create output directory: {error_msg}", "error")
+            self.show_status(
+                f"❌ Could not create output directory: {error_msg}", "error"
+            )
             return
 
         extension = os.path.splitext(self._videos[0])[1] or ".mp4"
@@ -248,7 +251,5 @@ class MergerScreen(ScreenBase):
         except Exception as exc:
             self.show_status(f"❌ Error during merge: {exc}", "error")
         finally:
-            try:
+            with contextlib.suppress(OSError):
                 os.remove(list_path)
-            except OSError:
-                pass

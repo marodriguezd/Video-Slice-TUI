@@ -27,7 +27,7 @@ async def get_video_duration(path: str, timeout: float = 30.0) -> float | None:
         )
         try:
             stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=timeout)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             proc.kill()
             await proc.wait()
             return None
@@ -53,7 +53,7 @@ async def run_ffmpeg(
     cmd: list[str], log_callback, idx: int, out_path: str, timeout: float = 3600.0
 ) -> bool:
     """Run ffmpeg command and log output.
-    
+
     Args:
         cmd: FFmpeg command list
         log_callback: Function to log progress messages
@@ -68,10 +68,10 @@ async def run_ffmpeg(
         proc = await asyncio.create_subprocess_exec(
             *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
         )
-        
+
         try:
             stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=timeout)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             proc.kill()
             await proc.wait()
             log_callback(f"[Task #{idx}] ❌ Timeout after {timeout}s\n")
@@ -138,7 +138,11 @@ async def run_ffmpeg_with_progress(
                 if not line:
                     break
                 text = line.decode(errors="ignore").strip()
-                if text.startswith("out_time_ms=") and total_duration and total_duration > 0:
+                if (
+                    text.startswith("out_time_ms=")
+                    and total_duration
+                    and total_duration > 0
+                ):
                     try:
                         out_time_ms = int(text.split("=", 1)[1])
                         elapsed_s = out_time_ms / 1_000_000

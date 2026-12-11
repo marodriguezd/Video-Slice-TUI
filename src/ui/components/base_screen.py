@@ -1,22 +1,16 @@
 """Base screen class for Video Slice TUI screens."""
 
-from textual.app import ComposeResult
-from textual.containers import Container, Horizontal, Vertical
-from textual.widgets import (
-    Button,
-    Input,
-    Label,
-    Static,
-    DataTable,
-    Checkbox,
-    ProgressBar,
-)
-from textual.reactive import reactive
-from textual import work
-import os
 import asyncio
+import os
 
-from logic import get_video_duration, format_hhmmss, clean_video_path
+from textual.app import ComposeResult
+from textual.containers import Container
+from textual.reactive import reactive
+from textual.widgets import (
+    Static,
+)
+
+from logic import clean_video_path, format_hhmmss, get_video_duration
 
 
 class ScreenBase(Container):
@@ -226,9 +220,7 @@ class ScreenBase(Container):
             callback,
             mode="folder",
             title="Select output folder",
-            fallback=lambda: prompt_for_path(
-                self.app, "Enter output folder", callback
-            ),
+            fallback=lambda: prompt_for_path(self.app, "Enter output folder", callback),
             on_error=lambda message: self.show_status(
                 f"⚠️ {message}. Paste a path instead.", "warning", duration=8
             ),
@@ -259,7 +251,7 @@ class ScreenBase(Container):
         return False
 
     def on_video_cleared(self) -> None:
-        """Called when a video is cleared. Subclasses should override to clear queues."""
+        """Called when a video is cleared. Subclasses override to clear queues."""
         pass
 
     async def load_video_info(self):
@@ -269,7 +261,7 @@ class ScreenBase(Container):
         # Check generation to ignore stale results
         current_gen = self._load_generation + 1
         self._load_generation = current_gen
-        
+
         path = clean_video_path(self.video_path)
 
         if not os.path.exists(path):
@@ -280,7 +272,7 @@ class ScreenBase(Container):
         # Only use result if this is still the current generation
         if current_gen != self._load_generation:
             return
-            
+
         if duration is not None:
             self._video_duration = duration
             self.show_status(

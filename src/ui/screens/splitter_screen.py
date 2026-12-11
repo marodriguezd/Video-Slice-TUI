@@ -1,36 +1,36 @@
 """Splitter screen for Video Slice TUI."""
 
+import os
+
+from textual import work
 from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.widgets import (
     Button,
+    Checkbox,
+    DataTable,
     Input,
     Label,
-    Static,
-    DataTable,
-    Checkbox,
     ProgressBar,
+    Static,
 )
-from textual import work
-import asyncio
-import os
 
-from ui.components import ScreenBase
-from ui.preferences import get_splitter_mode, set_splitter_mode
 from logic import (
+    SPLITTER_OUTPUT_NAME,
+    build_cut_command,
+    build_ranges_by_count,
+    build_ranges_by_interval,
+    clean_video_path,
+    ensure_output_dir_verbose,
     format_hhmmss,
+    generate_clip_filename,
+    get_output_directory,
     parse_time,
     run_ffmpeg,
-    clean_video_path,
-    get_output_directory,
     validate_output_path,
-    ensure_output_dir_verbose,
-    build_cut_command,
-    generate_clip_filename,
-    SPLITTER_OUTPUT_NAME,
-    build_ranges_by_interval,
-    build_ranges_by_count,
 )
+from ui.components import ScreenBase
+from ui.preferences import get_splitter_mode, set_splitter_mode
 
 
 class SplitterScreen(ScreenBase):
@@ -227,7 +227,9 @@ class SplitterScreen(ScreenBase):
 
         success, error_msg = ensure_output_dir_verbose(out_dir)
         if not success:
-            self.show_status(f"❌ Could not create output directory: {error_msg}", "error")
+            self.show_status(
+                f"❌ Could not create output directory: {error_msg}", "error"
+            )
             return
 
         use_reencode = self.reencode_cb.value

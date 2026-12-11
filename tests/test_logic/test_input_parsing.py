@@ -1,6 +1,5 @@
 """Tests for input_parsing module."""
 
-import pytest
 from logic import clean_pasted_path, clean_video_path
 
 
