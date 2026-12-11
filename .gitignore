@@ -212,3 +212,7 @@ __marimo__/
 
 # Agent instructions for AI coding assistants
 AGENTS.md
+
+# Internal planning docs (kept locally only, per public-repo policy)
+prd.md
+.venv314/

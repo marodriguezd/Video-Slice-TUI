@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "video-slice-tui"
+version = "0.2.0"
+description = "High-performance TUI suite for slicing, splitting, merging and compressing videos from the terminal, powered by FFmpeg."
+readme = "README.md"
+requires-python = ">=3.14"
+license = { text = "Apache-2.0" }
+dependencies = [
+    "textual==8.0.0",
+    "rich==14.3.3",
+    "customtkinter==6.0.0",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest==9.0.2",
+    "pytest-asyncio==1.3.0",
+]
+
+[tool.setuptools]
+packages = []
