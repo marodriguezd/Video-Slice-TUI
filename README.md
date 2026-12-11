@@ -40,7 +40,7 @@ Combine multiple video files into a single, high-quality output. Add videos to y
 ### 🗜️ Video Compressor
 Batch-compress or convert a whole queue of files. Add files or a folder (with optional subfolders), pick an output format (MP4/MKV/MOV/WEBM), a quality profile (CRF 19/23/26/30), an encoding speed preset and a filename suffix (`_compressed` by default), and run the batch with live progress. Unlike Clipper/Splitter, which use the Hub's shared video, Compressor keeps its own file queue inside its tab; the Hub's shared export folder is honoured when set.
 
-> Note: the Compressor tab is TUI-only for now. The CustomTkinter GUI does not have a Compressor tab yet (pending).
+The Compressor tab exists in both interfaces: the TUI and the desktop GUI.
 
 ---
 
@@ -90,7 +90,7 @@ The TUI and desktop GUI both open native file and folder pickers. The TUI falls 
 | Flag | Description |
 |------|-------------|
 | `--gui`, `-g` | Launch the **GUI** version instead of TUI |
-| `--tool <name>` | Launch specific tool: `clipper`, `splitter`, `merger`, or `compressor` (TUI only) |
+| `--tool <name>` | Launch specific tool: `clipper`, `splitter`, `merger`, or `compressor` |
 | `--video <path>` | Pre-load a video file (used with clipper/splitter) |
 
 ### Keyboard Shortcuts
@@ -145,7 +145,8 @@ VideoSuite-TUI/
 │   │   └── models.py        # Domain models
 │   └── ui/                  # Terminal interface
 │       ├── app.py           # Main App class
-│       ├── screens/         # Tool screens (hub, clipper, splitter, merger, compressor)
+│       ├── screens/         # TUI tool screens (hub, clipper, splitter, merger, compressor)
+│       ├── gui/             # Desktop GUI screens (same five tools)
 │       └── components/      # Reusable UI components
 ├── tests/                   # Test suite
 │   ├── test_logic/          # Unit tests
