@@ -1,16 +1,17 @@
+import os
+
 from textual.app import ComposeResult
 from textual.containers import Container, Horizontal, Vertical
-from textual.widgets import TabbedContent, TabPane, Static, Input, Button, Label
-from textual.reactive import reactive
 from textual.message import Message
+from textual.reactive import reactive
+from textual.widgets import Button, Input, Label, Static, TabbedContent, TabPane
 
-from ui.screens.clipper_screen import ClipperScreen
-from ui.screens.splitter_screen import SplitterScreen
-from ui.screens.merger_screen import MergerScreen
-from ui.screens.compressor_screen import CompressorScreen
-from ui.preferences import get_last_media_dir, set_last_media_dir
 from logic.input_parsing import clean_pasted_path
-import os
+from ui.preferences import get_last_media_dir, set_last_media_dir
+from ui.screens.clipper_screen import ClipperScreen
+from ui.screens.compressor_screen import CompressorScreen
+from ui.screens.merger_screen import MergerScreen
+from ui.screens.splitter_screen import SplitterScreen
 
 
 class HubScreen(Container):
@@ -97,35 +98,38 @@ class HubScreen(Container):
             classes="resize-warning",
         )
 
-        with TabbedContent(initial="hub"):
-            with TabPane("🏠 HUB", id="hub"):
-                with Vertical(classes="hub-content"):
-                    with Vertical(classes="hub-section"):
-                        yield Label("🎬 MAIN MEDIA (VIDEO/AUDIO)")
-                        self.hub_video_input = Input(
-                            placeholder="No media selected...", disabled=True
-                        )
-                        yield self.hub_video_input
-                        with Horizontal(classes="hub-row"):
-                            yield Button(
-                                "SELECT MEDIA", id="hub_browse_video_btn", variant="primary"
-                            )
-                            yield Button("REMOVE", id="hub_clear_video_btn", variant="error")
+        with (
+            TabbedContent(initial="hub"),
+            TabPane("🏠 HUB", id="hub"),
+            Vertical(classes="hub-content"),
+        ):
+            with Vertical(classes="hub-section"):
+                yield Label("🎬 MAIN MEDIA (VIDEO/AUDIO)")
+                self.hub_video_input = Input(
+                    placeholder="No media selected...", disabled=True
+                )
+                yield self.hub_video_input
+                with Horizontal(classes="hub-row"):
+                    yield Button(
+                        "SELECT MEDIA",
+                        id="hub_browse_video_btn",
+                        variant="primary",
+                    )
+                    yield Button("REMOVE", id="hub_clear_video_btn", variant="error")
 
-                    with Vertical(classes="hub-section"):
-                        yield Label("📁 EXPORT TO")
-                        self.hub_export_input = Input(
-                            placeholder="Default path (video folder)...", disabled=True
-                        )
-                        yield self.hub_export_input
-                        with Horizontal(classes="hub-row"):
-                            yield Button(
-                                "SELECT FOLDER", id="hub_browse_export_btn", variant="primary"
-                            )
-                            yield Button(
-                                "REMOVE", id="hub_clear_export_btn", variant="error"
-                            )
-
+            with Vertical(classes="hub-section"):
+                yield Label("📁 EXPORT TO")
+                self.hub_export_input = Input(
+                    placeholder="Default path (video folder)...", disabled=True
+                )
+                yield self.hub_export_input
+                with Horizontal(classes="hub-row"):
+                    yield Button(
+                        "SELECT FOLDER",
+                        id="hub_browse_export_btn",
+                        variant="primary",
+                    )
+                    yield Button("REMOVE", id="hub_clear_export_btn", variant="error")
 
             with TabPane("✂️ Clipper", id="clipper"):
                 yield ClipperScreen(id="clipper_screen")
@@ -188,7 +192,6 @@ class HubScreen(Container):
         elif btn == "hub_clear_export_btn":
             self.shared_export_path = ""
 
-
     def open_file_dialog(self, callback):
         """Open a native file picker, with a path-entry fallback."""
         from ui.components.file_dialog import open_native_dialog
@@ -207,9 +210,7 @@ class HubScreen(Container):
             mode="file",
             title="Select video or audio",
             initialdir=get_last_media_dir(),
-            fallback=lambda: prompt_for_path(
-                self.app, "Enter media path", on_path
-            ),
+            fallback=lambda: prompt_for_path(self.app, "Enter media path", on_path),
             on_error=lambda message: self.notify(
                 f"⚠️ {message}. Paste a path instead.", severity="warning"
             ),
@@ -226,9 +227,7 @@ class HubScreen(Container):
             mode="folder",
             title="Select export folder",
             initialdir=self.shared_export_path or get_last_media_dir(),
-            fallback=lambda: prompt_for_path(
-                self.app, "Enter output folder", callback
-            ),
+            fallback=lambda: prompt_for_path(self.app, "Enter output folder", callback),
             on_error=lambda message: self.notify(
                 f"⚠️ {message}. Paste a path instead.", severity="warning"
             ),
@@ -246,7 +245,7 @@ class HubScreen(Container):
                 screen = self.query_one(f"#{screen_id}")
                 if screen.video_path != new_path:
                     screen.video_path = new_path
-            except:
+            except Exception:
                 pass
 
         try:
@@ -256,7 +255,7 @@ class HubScreen(Container):
             elif not new_path:
                 merger._videos = []
                 merger.videos_table.clear()
-        except:
+        except Exception:
             pass
 
     def watch_shared_export_path(self, new_path: str) -> None:
@@ -267,7 +266,7 @@ class HubScreen(Container):
             try:
                 screen = self.query_one(f"#{screen_id}")
                 screen._custom_output_path = new_path
-            except:
+            except Exception:
                 pass
 
     def on_update_video_path(self, message: UpdateVideoPath) -> None:

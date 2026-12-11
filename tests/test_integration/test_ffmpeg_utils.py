@@ -1,10 +1,11 @@
 """Integration tests for ffmpeg_utils module."""
 
-import pytest
-import asyncio
 import os
-from logic import get_video_duration, run_ffmpeg
 import sys
+
+import pytest
+
+from logic import get_video_duration, run_ffmpeg
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "src"))
 

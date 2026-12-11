@@ -1,7 +1,5 @@
 """Utilities for parsing and cleaning user input."""
 
-import re
-
 
 def clean_pasted_path(path: str) -> str:
     """Clean a path string that might have been pasted from a terminal/shell."""

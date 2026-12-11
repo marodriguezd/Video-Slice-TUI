@@ -1,8 +1,8 @@
 """UI module exports."""
 
 from .app import VideoSliceApp
-from .screens import HubScreen, ClipperScreen, SplitterScreen, MergerScreen
-from .components import ScreenBase, open_file_dialog, Logger
+from .components import Logger, ScreenBase, open_file_dialog
+from .screens import ClipperScreen, HubScreen, MergerScreen, SplitterScreen
 
 __all__ = [
     "VideoSliceApp",

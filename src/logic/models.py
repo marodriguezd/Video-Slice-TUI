@@ -1,7 +1,5 @@
 """Data models for Video Slice TUI."""
 
-import os
-
 
 class Range:
     """Represents a time range for cutting/splitting."""
@@ -20,11 +18,16 @@ class Range:
         return max(0.0, self.end - self.start)
 
     def __repr__(self) -> str:
-        return f"Range(idx={self.idx}, start={self.start:.2f}, end={self.end:.2f}, duration={self.duration():.2f})"
+        return (
+            f"Range(idx={self.idx}, start={self.start:.2f}, "
+            f"end={self.end:.2f}, duration={self.duration():.2f})"
+        )
 
     def __eq__(self, other) -> bool:
         if not isinstance(other, Range):
             return False
-        return (self.start == other.start 
-                and self.end == other.end 
-                and self.idx == other.idx)
+        return (
+            self.start == other.start
+            and self.end == other.end
+            and self.idx == other.idx
+        )

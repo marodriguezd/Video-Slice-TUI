@@ -19,7 +19,23 @@ dependencies = [
 test = [
     "pytest==9.0.2",
     "pytest-asyncio==1.3.0",
+    "ruff==0.17.7",
 ]
 
 [tool.setuptools]
 packages = []
+
+[tool.ruff]
+target-version = "py314"
+# The vendored virtualenvs live inside the repo tree; never lint them.
+extend-exclude = [".venv", ".venv314"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "I",   # import sorting (isort)
+    "UP",  # pyupgrade (Python 3.14 idioms)
+    "B",   # flake8-bugbear
+    "SIM", # flake8-simplify
+]

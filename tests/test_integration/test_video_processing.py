@@ -1,17 +1,15 @@
 """Integration tests for video processing workflows."""
 
-import pytest
-import asyncio
 import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "src"))
 
 from logic import (
-    build_cut_command,
     build_concat_command,
-    ensure_output_dir,
+    build_cut_command,
     clean_video_path,
+    ensure_output_dir,
 )
 
 
@@ -131,7 +129,7 @@ class TestMergerWorkflow:
 
         assert os.path.exists(list_path)
 
-        with open(list_path, "r") as f:
+        with open(list_path) as f:
             content = f.read()
 
         assert "file '/path/to/video1.mp4'" in content

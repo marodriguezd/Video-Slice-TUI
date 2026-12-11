@@ -42,7 +42,9 @@ class PathPrompt(ModalScreen[str | list[str] | None]):
                 yield Static("Paste one file path per line.", id="path-help")
                 yield TextArea(id="path-list")
             else:
-                yield Static("Paste a path here. Quotes around the path are OK.", id="path-help")
+                yield Static(
+                    "Paste a path here. Quotes around the path are OK.", id="path-help"
+                )
                 yield Input(placeholder="/path/to/file", id="path-entry")
             with Horizontal(id="path-actions"):
                 yield Button("Cancel", id="path-cancel")
