@@ -130,25 +130,56 @@ def build_transcode_command(
     audio_bitrate: str = "128k",
     emit_progress: bool = False,
 ) -> list[str]:
-    """Build FFmpeg command for re-encoding/compressing media."""
-    cmd = [
-        "ffmpeg",
-        "-y",
-        "-i",
-        input_path,
-        "-map",
-        "0",
-        "-c:v",
-        video_codec,
-        "-preset",
-        preset,
-        "-crf",
-        str(crf),
-        "-c:a",
-        "aac",
-        "-b:a",
-        audio_bitrate,
-    ]
+    """Build FFmpeg command for re-encoding/compressing media.
+
+    The output container decides the codec pair: a WebM output cannot
+    carry H.264/AAC (FFmpeg rejects that combination), so .webm maps to
+    VP9/Opus in constant-quality mode (-b:v 0 with -crf, and -cpu-used
+    instead of the x264-style -preset). Every other container keeps the
+    requested video codec with AAC audio.
+    """
+    if os.path.splitext(output_path)[1].lower() == ".webm":
+        cmd = [
+            "ffmpeg",
+            "-y",
+            "-i",
+            input_path,
+            "-map",
+            "0",
+            "-c:v",
+            "libvpx-vp9",
+            "-b:v",
+            "0",
+            "-crf",
+            str(crf),
+            "-deadline",
+            "good",
+            "-cpu-used",
+            "2",
+            "-c:a",
+            "libopus",
+            "-b:a",
+            audio_bitrate,
+        ]
+    else:
+        cmd = [
+            "ffmpeg",
+            "-y",
+            "-i",
+            input_path,
+            "-map",
+            "0",
+            "-c:v",
+            video_codec,
+            "-preset",
+            preset,
+            "-crf",
+            str(crf),
+            "-c:a",
+            "aac",
+            "-b:a",
+            audio_bitrate,
+        ]
 
     if emit_progress:
         cmd.extend(["-progress", "pipe:1", "-nostats"])
