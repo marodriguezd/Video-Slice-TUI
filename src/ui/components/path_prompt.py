@@ -7,6 +7,7 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Static, TextArea
 
+from i18n import t
 from logic.input_parsing import clean_pasted_path
 
 
@@ -39,16 +40,14 @@ class PathPrompt(ModalScreen[str | list[str] | None]):
         with Vertical(id="path-dialog"):
             yield Static(self.dialog_title, classes="section-header")
             if self.multi:
-                yield Static("Paste one file path per line.", id="path-help")
+                yield Static(t("dialog.paste_one_per_line"), id="path-help")
                 yield TextArea(id="path-list")
             else:
-                yield Static(
-                    "Paste a path here. Quotes around the path are OK.", id="path-help"
-                )
+                yield Static(t("dialog.paste_path_hint"), id="path-help")
                 yield Input(placeholder="/path/to/file", id="path-entry")
             with Horizontal(id="path-actions"):
-                yield Button("Cancel", id="path-cancel")
-                yield Button("Use path", id="path-confirm", variant="primary")
+                yield Button(t("dialog.cancel"), id="path-cancel")
+                yield Button(t("dialog.use_path"), id="path-confirm", variant="primary")
 
     def on_mount(self) -> None:
         self.set_focus(self.query_one(TextArea if self.multi else Input))

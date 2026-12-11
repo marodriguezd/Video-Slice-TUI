@@ -5,6 +5,8 @@ import os
 import threading
 from collections.abc import Callable
 
+from i18n import t
+
 
 def open_native_dialog(
     app,
@@ -54,11 +56,11 @@ def open_native_dialog(
                     "title": title,
                     "filetypes": [
                         (
-                            "Video and audio",
+                            t("dialog.video_and_audio"),
                             "*.mp4 *.mkv *.avi *.mov *.m4v *.mp3 *.wav "
                             "*.flac *.m4a *.ogg",
                         ),
-                        ("All files", "*.*"),
+                        (t("dialog.all_files"), "*.*"),
                     ],
                 }
                 if mode == "files":
@@ -76,7 +78,7 @@ def open_native_dialog(
                     set_last_media_dir(os.path.dirname(first_path))
                 app.call_from_thread(callback, result)
         except Exception as error:
-            message = f"Native file chooser unavailable: {error}"
+            message = t("dialog.native_unavailable", error=error)
             try:
                 app.call_from_thread(on_error, message)
                 app.call_from_thread(fallback)
@@ -90,10 +92,13 @@ def open_native_dialog(
     threading.Thread(target=run_dialog, name="native-file-dialog", daemon=True).start()
 
 
-def open_file_dialog(multi: bool = False, title: str = "Select a video"):
+def open_file_dialog(multi: bool = False, title: str | None = None):
     """Open a file dialog and return selected path(s)."""
     import tkinter as tk
     from tkinter import filedialog
+
+    if title is None:
+        title = t("dialog.select_video_default")
 
     root = tk.Tk()
     root.withdraw()
@@ -104,11 +109,11 @@ def open_file_dialog(multi: bool = False, title: str = "Select a video"):
                 title=title,
                 filetypes=[
                     (
-                        "Video and audio",
+                        t("dialog.video_and_audio"),
                         "*.mp4 *.avi *.mov *.mkv *.wmv *.flv *.m4v "
                         "*.mp3 *.wav *.flac *.m4a *.ogg",
                     ),
-                    ("All files", "*.*"),
+                    (t("dialog.all_files"), "*.*"),
                 ],
             )
             return list(file_paths) if file_paths else None
@@ -117,11 +122,11 @@ def open_file_dialog(multi: bool = False, title: str = "Select a video"):
             title=title,
             filetypes=[
                 (
-                    "Video and audio",
+                    t("dialog.video_and_audio"),
                     "*.mp4 *.avi *.mov *.mkv *.wmv *.flv *.m4v "
                     "*.mp3 *.wav *.flac *.m4a *.ogg",
                 ),
-                ("All files", "*.*"),
+                (t("dialog.all_files"), "*.*"),
             ],
         )
         return file_path or None

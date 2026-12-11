@@ -15,6 +15,7 @@ from textual.widgets import (
     Static,
 )
 
+from i18n import t
 from logic import (
     SPLITTER_OUTPUT_NAME,
     build_cut_command,
@@ -64,40 +65,50 @@ class SplitterScreen(ScreenBase):
             yield Static("🔪 MEDIA SPLITTER", classes="screen-title")
 
             with Vertical(classes="split-section"):
-                yield Label("⏱️ Split Settings", classes="section-header")
+                yield Label(t("splitter.settings"), classes="section-header")
                 with Horizontal(classes="split-inputs"):
                     with Vertical(classes="input-group"):
-                        yield Label("🔀 Split mode")
+                        yield Label(t("splitter.mode_label"))
                         self.mode_toggle_btn = Button(
-                            "Mode: By Time", id="mode_toggle_btn", variant="primary"
+                            t("splitter.mode_by_time"),
+                            id="mode_toggle_btn",
+                            variant="primary",
                         )
                         yield self.mode_toggle_btn
 
                     self.interval_group = Vertical(classes="input-group")
                     with self.interval_group:
-                        yield Label("⏱️ Chunk interval (MM:SS or HH:MM:SS)")
-                        self.interval_input = Input(placeholder="e.g. 10:00")
+                        yield Label(t("splitter.interval_label"))
+                        self.interval_input = Input(
+                            placeholder=t("splitter.interval_placeholder")
+                        )
                         yield self.interval_input
 
                     self.count_group = Vertical(classes="input-group")
                     with self.count_group:
-                        yield Label("🔢 Total chunks")
-                        self.total_chunks_input = Input(placeholder="e.g. 8")
+                        yield Label(t("splitter.count_label"))
+                        self.total_chunks_input = Input(
+                            placeholder=t("splitter.count_placeholder")
+                        )
                         yield self.total_chunks_input
 
-                yield Button("Generate Chunks", id="split_btn", variant="success")
+                yield Button(t("splitter.generate"), id="split_btn", variant="success")
 
             with Vertical(classes="data-section"):
-                yield Static("📋 CHUNK QUEUE", classes="section-header")
+                yield Static(t("splitter.chunk_queue"), classes="section-header")
                 self.ranges_table = DataTable()
-                self.ranges_table.add_columns("#", "Start", "End", "Duration")
+                self.ranges_table.add_columns(
+                    "#", t("table.start"), t("table.end"), t("table.duration")
+                )
                 self.ranges_table.cursor_type = "row"
                 yield self.ranges_table
 
             with Horizontal(classes="export-row"):
-                self.reencode_cb = Checkbox("Precise Cut (Slower)", value=False)
+                self.reencode_cb = Checkbox(t("common.precise_cut_slower"), value=False)
                 yield self.reencode_cb
-                yield Button("START EXPORT", id="export_btn", variant="success")
+                yield Button(
+                    t("common.start_export"), id="export_btn", variant="success"
+                )
 
             with Vertical(classes="progress-section"):
                 self.progress_label = Static("")
@@ -130,7 +141,9 @@ class SplitterScreen(ScreenBase):
     def _apply_split_mode_ui(self) -> None:
         is_count_mode = self._split_mode == "count"
         self.mode_toggle_btn.label = (
-            "Mode: By Total Chunks" if is_count_mode else "Mode: By Time"
+            t("splitter.mode_by_chunks")
+            if is_count_mode
+            else t("splitter.mode_by_time")
         )
         self.interval_group.display = not is_count_mode
         self.count_group.display = is_count_mode
@@ -155,7 +168,7 @@ class SplitterScreen(ScreenBase):
     def split_video(self):
         try:
             if not self.video_path or not self._video_duration:
-                self.show_status("⚠️ Load a video first", "warning")
+                self.show_status(f"⚠️ {t('common.load_video_first')}", "warning")
                 return
 
             self._ranges = []
@@ -165,25 +178,25 @@ class SplitterScreen(ScreenBase):
             if self._split_mode == "count":
                 total_chunks_str = self.total_chunks_input.value.strip()
                 if not total_chunks_str:
-                    self.show_status("⚠️ Please enter total chunks", "warning")
+                    self.show_status(f"⚠️ {t('splitter.enter_total_chunks')}", "warning")
                     return
 
                 total_chunks = int(total_chunks_str)
                 if total_chunks <= 0:
-                    raise ValueError("Total chunks must be > 0")
+                    raise ValueError(t("splitter.total_chunks_positive"))
 
                 self._ranges = build_ranges_by_count(self._video_duration, total_chunks)
             else:
                 interval_str = self.interval_input.value.strip()
                 if not interval_str:
-                    self.show_status("⚠️ Please enter a chunk interval", "warning")
+                    self.show_status(f"⚠️ {t('splitter.enter_interval')}", "warning")
                     return
                 if ":" not in interval_str:
-                    raise ValueError("Use MM:SS or HH:MM:SS for interval")
+                    raise ValueError(t("splitter.interval_format"))
 
                 chunk_seconds = parse_time(interval_str)
                 if chunk_seconds <= 0:
-                    raise ValueError("Chunk interval must be > 0")
+                    raise ValueError(t("splitter.interval_positive"))
 
                 self._ranges = build_ranges_by_interval(
                     self._video_duration, chunk_seconds
@@ -197,25 +210,28 @@ class SplitterScreen(ScreenBase):
                     f"{int(r.duration())}s",
                 )
 
-            self.show_status(f"✅ Generated {len(self._ranges)} chunks", "success")
+            self.show_status(
+                f"✅ {t('splitter.generated_chunks', count=len(self._ranges))}",
+                "success",
+            )
 
         except Exception as exc:
-            self.show_status(f"❌ Error: {exc}", "error")
+            self.show_status(f"❌ {t('common.error_detail', error=exc)}", "error")
 
     @work
     async def export_clips(self):
         if not self.video_path:
-            self.show_status("⚠️ No video loaded", "warning")
+            self.show_status(f"⚠️ {t('common.no_video_loaded')}", "warning")
             return
 
         video_path = clean_video_path(self.video_path)
 
         if not os.path.exists(video_path):
-            self.show_status("❌ File not found for exporting", "error")
+            self.show_status(f"❌ {t('common.file_not_found_export')}", "error")
             return
 
         if not self._ranges:
-            self.show_status("⚠️ No chunks to export", "warning")
+            self.show_status(f"⚠️ {t('splitter.no_chunks_export')}", "warning")
             return
 
         out_dir = self._get_output_directory()
@@ -228,7 +244,8 @@ class SplitterScreen(ScreenBase):
         success, error_msg = ensure_output_dir_verbose(out_dir)
         if not success:
             self.show_status(
-                f"❌ Could not create output directory: {error_msg}", "error"
+                f"❌ {t('common.could_not_create_output_dir', error=error_msg)}",
+                "error",
             )
             return
 
@@ -237,9 +254,14 @@ class SplitterScreen(ScreenBase):
 
         self.progress_bar.display = True
         self.progress_bar.update(total=total, progress=0)
-        self.progress_label.update(f"🔄 Exporting 0/{total} clips...")
+        self.progress_label.update(
+            f"🔄 {t('common.exporting_progress', completed=0, total=total)}"
+        )
 
-        self.show_status(f"🚀 Starting export of {total} clips to {out_dir}", "success")
+        self.show_status(
+            f"🚀 {t('common.starting_export', total=total, out_dir=out_dir)}",
+            "success",
+        )
 
         completed = 0
         extension = os.path.splitext(video_path)[1] or ".mp4"
@@ -263,12 +285,20 @@ class SplitterScreen(ScreenBase):
             completed += 1
 
             self.progress_bar.update(progress=completed)
-            self.progress_label.update(f"🔄 Exporting {completed}/{total} clips...")
+            self.progress_label.update(
+                f"🔄 {t('common.exporting_progress', completed=completed, total=total)}"
+            )
 
         self.progress_bar.display = False
         self.progress_label.update("")
 
         self.show_status(
-            f"✅ Export complete: {completed}/{total} clips saved in {out_dir}",
+            "✅ "
+            + t(
+                "common.export_complete",
+                completed=completed,
+                total=total,
+                out_dir=out_dir,
+            ),
             "success",
         )

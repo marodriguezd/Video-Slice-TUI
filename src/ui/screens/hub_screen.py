@@ -6,6 +6,7 @@ from textual.message import Message
 from textual.reactive import reactive
 from textual.widgets import Button, Input, Label, Static, TabbedContent, TabPane
 
+from i18n import t
 from logic.input_parsing import clean_pasted_path
 from ui.preferences import get_last_media_dir, set_last_media_dir
 from ui.screens.clipper_screen import ClipperScreen
@@ -94,7 +95,7 @@ class HubScreen(Container):
     def compose(self) -> ComposeResult:
         yield Static("🎬 VIDEOSUITE TUI", id="app-header")
         yield Label(
-            "⚠️ Note: Resize terminal vertically if UI elements overlap.",
+            t("hub.resize_note"),
             classes="resize-warning",
         )
 
@@ -104,32 +105,36 @@ class HubScreen(Container):
             Vertical(classes="hub-content"),
         ):
             with Vertical(classes="hub-section"):
-                yield Label("🎬 MAIN MEDIA (VIDEO/AUDIO)")
+                yield Label(t("hub.main_media"))
                 self.hub_video_input = Input(
-                    placeholder="No media selected...", disabled=True
+                    placeholder=t("hub.no_media_selected"), disabled=True
                 )
                 yield self.hub_video_input
                 with Horizontal(classes="hub-row"):
                     yield Button(
-                        "SELECT MEDIA",
+                        t("hub.select_media"),
                         id="hub_browse_video_btn",
                         variant="primary",
                     )
-                    yield Button("REMOVE", id="hub_clear_video_btn", variant="error")
+                    yield Button(
+                        t("hub.remove"), id="hub_clear_video_btn", variant="error"
+                    )
 
             with Vertical(classes="hub-section"):
-                yield Label("📁 EXPORT TO")
+                yield Label(t("hub.export_to"))
                 self.hub_export_input = Input(
-                    placeholder="Default path (video folder)...", disabled=True
+                    placeholder=t("hub.export_placeholder"), disabled=True
                 )
                 yield self.hub_export_input
                 with Horizontal(classes="hub-row"):
                     yield Button(
-                        "SELECT FOLDER",
+                        t("hub.select_folder"),
                         id="hub_browse_export_btn",
                         variant="primary",
                     )
-                    yield Button("REMOVE", id="hub_clear_export_btn", variant="error")
+                    yield Button(
+                        t("hub.remove"), id="hub_clear_export_btn", variant="error"
+                    )
 
             with TabPane("✂️ Clipper", id="clipper"):
                 yield ClipperScreen(id="clipper_screen")
@@ -208,11 +213,13 @@ class HubScreen(Container):
             self.app,
             on_path,
             mode="file",
-            title="Select video or audio",
+            title=t("hub.select_video_or_audio"),
             initialdir=get_last_media_dir(),
-            fallback=lambda: prompt_for_path(self.app, "Enter media path", on_path),
+            fallback=lambda: prompt_for_path(
+                self.app, t("dialog.enter_media_path"), on_path
+            ),
             on_error=lambda message: self.notify(
-                f"⚠️ {message}. Paste a path instead.", severity="warning"
+                t("dialog.paste_instead", message=message), severity="warning"
             ),
         )
 
@@ -225,11 +232,13 @@ class HubScreen(Container):
             self.app,
             callback,
             mode="folder",
-            title="Select export folder",
+            title=t("hub.select_export_folder"),
             initialdir=self.shared_export_path or get_last_media_dir(),
-            fallback=lambda: prompt_for_path(self.app, "Enter output folder", callback),
+            fallback=lambda: prompt_for_path(
+                self.app, t("dialog.enter_output_folder"), callback
+            ),
             on_error=lambda message: self.notify(
-                f"⚠️ {message}. Paste a path instead.", severity="warning"
+                t("dialog.paste_instead", message=message), severity="warning"
             ),
         )
 
