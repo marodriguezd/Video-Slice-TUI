@@ -3,6 +3,7 @@ from tkinter import filedialog, messagebox
 
 import customtkinter as ctk
 
+from i18n import t
 from logic.input_parsing import clean_pasted_path
 from ui.preferences import get_last_media_dir, set_last_media_dir
 
@@ -29,19 +30,19 @@ class HubGUI(ctk.CTkFrame):
         self.video_frame.grid_columnconfigure(1, weight=1)
 
         self.video_label = ctk.CTkLabel(
-            self.video_frame, text="Input Video:", font=ctk.CTkFont(weight="bold")
+            self.video_frame, text=t("gui.input_video"), font=ctk.CTkFont(weight="bold")
         )
         self.video_label.grid(row=0, column=0, padx=10, pady=10)
 
         self.video_entry = ctk.CTkEntry(
-            self.video_frame, placeholder_text="Path to video file..."
+            self.video_frame, placeholder_text=t("gui.video_placeholder")
         )
         self.video_entry.grid(row=0, column=1, padx=10, pady=10, sticky="ew")
         self.video_entry.bind("<FocusOut>", self._on_video_entry_change)
         self.video_entry.bind("<Return>", self._on_video_entry_change)
 
         self.video_button = ctk.CTkButton(
-            self.video_frame, text="Browse", command=self._browse_video
+            self.video_frame, text=t("common.browse"), command=self._browse_video
         )
         self.video_button.grid(row=0, column=2, padx=10, pady=10)
 
@@ -51,19 +52,19 @@ class HubGUI(ctk.CTkFrame):
         self.export_frame.grid_columnconfigure(1, weight=1)
 
         self.export_label = ctk.CTkLabel(
-            self.export_frame, text="Export Dir:", font=ctk.CTkFont(weight="bold")
+            self.export_frame, text=t("gui.export_dir"), font=ctk.CTkFont(weight="bold")
         )
         self.export_label.grid(row=0, column=0, padx=10, pady=10)
 
         self.export_entry = ctk.CTkEntry(
-            self.export_frame, placeholder_text="Path to export directory..."
+            self.export_frame, placeholder_text=t("gui.export_placeholder")
         )
         self.export_entry.grid(row=0, column=1, padx=10, pady=10, sticky="ew")
         self.export_entry.bind("<FocusOut>", self._on_export_entry_change)
         self.export_entry.bind("<Return>", self._on_export_entry_change)
 
         self.export_button = ctk.CTkButton(
-            self.export_frame, text="Browse", command=self._browse_export
+            self.export_frame, text=t("common.browse"), command=self._browse_export
         )
         self.export_button.grid(row=0, column=2, padx=10, pady=10)
 
@@ -104,15 +105,16 @@ class HubGUI(ctk.CTkFrame):
         try:
             filename = filedialog.askopenfilename(
                 initialdir=initial_dir,
-                title="Select Video File",
+                title=t("gui.select_video_file"),
                 filetypes=(
-                    ("Video files", "*.mp4 *.mkv *.avi *.mov *.m4v"),
-                    ("all files", "*.*"),
+                    (t("common.video_files"), "*.mp4 *.mkv *.avi *.mov *.m4v"),
+                    (t("common.all_files"), "*.*"),
                 ),
             )
         except Exception as error:
             messagebox.showerror(
-                "File chooser error", f"Could not open the media picker:\n{error}"
+                t("common.file_chooser_error"),
+                t("common.media_picker_error", error=error),
             )
             return
         if filename:
@@ -132,12 +134,12 @@ class HubGUI(ctk.CTkFrame):
             initial_dir = get_last_media_dir() or os.path.expanduser("~")
         try:
             directory = filedialog.askdirectory(
-                initialdir=initial_dir, title="Select Export Directory"
+                initialdir=initial_dir, title=t("gui.select_export_directory")
             )
         except Exception as error:
             messagebox.showerror(
-                "Folder chooser error",
-                f"Could not open the export folder picker:\n{error}",
+                t("common.folder_chooser_error"),
+                t("gui.export_picker_error", error=error),
             )
             return
         if directory:

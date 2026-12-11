@@ -5,6 +5,7 @@ from tkinter import messagebox
 
 import customtkinter as ctk
 
+from i18n import t
 from logic.ffmpeg_builder import (
     CLIPPER_OUTPUT_NAME,
     build_cut_command,
@@ -39,28 +40,28 @@ class ClipperGUI(ctk.CTkFrame):
         self.input_frame.grid(row=1, column=0, padx=20, pady=10, sticky="ew")
         self.input_frame.grid_columnconfigure((1, 3), weight=1)
 
-        self.start_label = ctk.CTkLabel(self.input_frame, text="Start:")
+        self.start_label = ctk.CTkLabel(self.input_frame, text=t("clipper.start_label"))
         self.start_label.grid(row=0, column=0, padx=(10, 5), pady=10)
         self.start_entry = ctk.CTkEntry(
-            self.input_frame, placeholder_text="e.g. 00:01:30"
+            self.input_frame, placeholder_text=t("clipper.start_placeholder")
         )
         self.start_entry.grid(row=0, column=1, padx=5, pady=10, sticky="ew")
 
-        self.end_label = ctk.CTkLabel(self.input_frame, text="End:")
+        self.end_label = ctk.CTkLabel(self.input_frame, text=t("clipper.end_label"))
         self.end_label.grid(row=0, column=2, padx=(10, 5), pady=10)
         self.end_entry = ctk.CTkEntry(
-            self.input_frame, placeholder_text="e.g. 00:02:00"
+            self.input_frame, placeholder_text=t("clipper.end_placeholder_gui")
         )
         self.end_entry.grid(row=0, column=3, padx=5, pady=10, sticky="ew")
 
         self.add_button = ctk.CTkButton(
-            self.input_frame, text="Add Range", command=self._add_range
+            self.input_frame, text=t("clipper.add_range"), command=self._add_range
         )
         self.add_button.grid(row=0, column=4, padx=10, pady=10)
 
         # Queue Label
         self.queue_label = ctk.CTkLabel(
-            self, text="Ranges to Export:", font=ctk.CTkFont(weight="bold")
+            self, text=t("clipper.ranges_to_export"), font=ctk.CTkFont(weight="bold")
         )
         self.queue_label.grid(row=2, column=0, padx=20, pady=(10, 0), sticky="w")
 
@@ -76,14 +77,14 @@ class ClipperGUI(ctk.CTkFrame):
         self.precise_var = ctk.BooleanVar(value=False)
         self.precise_check = ctk.CTkCheckBox(
             self.options_frame,
-            text="Precise Cut (Re-encode)",
+            text=t("common.precise_cut_reencode"),
             variable=self.precise_var,
         )
         self.precise_check.grid(row=0, column=0, padx=10, pady=10)
 
         self.clear_button = ctk.CTkButton(
             self.options_frame,
-            text="Clear All",
+            text=t("common.clear_all"),
             fg_color="transparent",
             border_width=2,
             command=self._clear_ranges,
@@ -94,7 +95,7 @@ class ClipperGUI(ctk.CTkFrame):
         # Export Area
         self.export_button = ctk.CTkButton(
             self,
-            text="START EXPORT",
+            text=t("common.start_export"),
             font=ctk.CTkFont(size=16, weight="bold"),
             height=40,
             command=self._start_export,
@@ -105,7 +106,9 @@ class ClipperGUI(ctk.CTkFrame):
         self.progress_bar.grid(row=6, column=0, padx=20, pady=(0, 5), sticky="ew")
         self.progress_bar.set(0)
 
-        self.status_label = ctk.CTkLabel(self, text="Ready", text_color="gray")
+        self.status_label = ctk.CTkLabel(
+            self, text=t("common.ready"), text_color="gray"
+        )
         self.status_label.grid(row=7, column=0, padx=20, pady=(0, 10))
 
         self.is_processing = False
@@ -123,7 +126,7 @@ class ClipperGUI(ctk.CTkFrame):
 
             # Basic validation
             if end_s <= start_s:
-                messagebox.showerror("Error", "End time must be after start time.")
+                messagebox.showerror(t("common.error"), t("clipper.end_after_start"))
                 return
 
             idx = len(self.ranges) + 1
@@ -137,7 +140,7 @@ class ClipperGUI(ctk.CTkFrame):
             self.start_entry.focus()
 
         except ValueError as e:
-            messagebox.showerror("Error", f"Invalid time format: {e}")
+            messagebox.showerror(t("common.error"), t("clipper.invalid_time", error=e))
 
     def _update_queue_display(self):
         # Clear current display
@@ -149,9 +152,12 @@ class ClipperGUI(ctk.CTkFrame):
             row.grid(row=i, column=0, padx=5, pady=2, sticky="ew")
             row.grid_columnconfigure(0, weight=1)
 
-            txt = (
-                f"Clip #{r.idx}: {format_hhmmss(r.start)} -> "
-                f"{format_hhmmss(r.end)} ({r.duration():.2f}s)"
+            txt = t(
+                "clipper.clip_row",
+                idx=r.idx,
+                start=format_hhmmss(r.start),
+                end=format_hhmmss(r.end),
+                duration=f"{r.duration():.2f}",
             )
             lbl = ctk.CTkLabel(row, text=txt)
             lbl.grid(row=0, column=0, padx=10, pady=5, sticky="w")
@@ -217,11 +223,11 @@ class ClipperGUI(ctk.CTkFrame):
 
         video_path = self.shared_state.get("video_path")
         if not video_path or not os.path.exists(video_path):
-            messagebox.showerror("Error", "No valid input video selected in Hub.")
+            messagebox.showerror(t("common.error"), t("common.no_valid_video_hub"))
             return
 
         if not self.ranges:
-            messagebox.showerror("Error", "No ranges added to queue.")
+            messagebox.showerror(t("common.error"), t("clipper.no_ranges_queue"))
             return
 
         export_root = self.shared_state.get("export_path")
@@ -229,7 +235,10 @@ class ClipperGUI(ctk.CTkFrame):
 
         success, err = ensure_output_dir_verbose(out_dir)
         if not success:
-            messagebox.showerror("Error", f"Could not create output directory: {err}")
+            messagebox.showerror(
+                t("common.error"),
+                t("common.could_not_create_output_dir", error=err),
+            )
             return
 
         self.is_processing = True
@@ -273,7 +282,8 @@ class ClipperGUI(ctk.CTkFrame):
                 video_path, r.start, r.duration(), out_path, reencode
             )
 
-            self.after(0, lambda m=f"Processing clip {i + 1}/{total}...": self._log(m))
+            message = t("clipper.processing_clip", current=i + 1, total=total)
+            self.after(0, lambda m=message: self._log(m))
 
             await run_ffmpeg(cmd, self._log, r.idx, out_path)
 
@@ -281,12 +291,12 @@ class ClipperGUI(ctk.CTkFrame):
             progress = (i + 1) / total
             self.after(0, lambda p=progress: self.progress_bar.set(p))
 
-        self.after(0, lambda: self._log("Export Finished!"))
+        self.after(0, lambda: self._log(t("common.export_finished")))
 
     def _on_processing_finished(self):
         self.export_button.configure(state="normal")
         self.clear_button.configure(state="normal")
         self.add_button.configure(state="normal")
-        messagebox.showinfo("Success", "Export completed successfully.")
-        self.status_label.configure(text="Ready")
+        messagebox.showinfo(t("common.success"), t("common.export_success"))
+        self.status_label.configure(text=t("common.ready"))
         self.progress_bar.set(0)
