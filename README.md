@@ -1,19 +1,21 @@
-# 🎬 Video Slice TUI
+# 🎬 VideoSuite TUI
 
 [![Python 3.14+](https://img.shields.io/badge/python-3.14+-blue.svg)](https://www.python.org/downloads/)
-[![License](https://img.shields.io/github/license/marodriguezd/Video-Slice-TUI)](LICENSE)
+[![License](https://img.shields.io/github/license/marodriguezd/VideoSuite-TUI)](LICENSE)
 [![FFmpeg](https://img.shields.io/badge/FFmpeg-Required-green.svg)](https://ffmpeg.org/)
 [![Tests](https://img.shields.io/badge/Tests-129%20passed-yellow.svg)](#-testing)
 
-**Video Slice TUI** is a modern, high-performance terminal interface designed for effortless video manipulation. Built with [Textual](https://github.com/Textualize/textual), it provides a suite of professional tools—Clipper, Splitter, Merger, and Compressor—powered by the robust FFmpeg engine. The Compressor tool was merged in from the former Video-Compressor-TUI project, so batch compression/conversion now lives in the same suite.
+**VideoSuite TUI** is a modern, high-performance video suite designed for effortless video manipulation. Built with [Textual](https://github.com/Textualize/textual) for the terminal and CustomTkinter for the desktop, it provides a suite of professional tools—Clipper, Splitter, Merger, and Compressor—powered by the robust FFmpeg engine.
 
-![Hub Screen](https://raw.githubusercontent.com/marodriguezd/Video-Slice-TUI/main/assets/hub.png)
+> **Formerly Video-Slice-TUI.** Video-Compressor-TUI was merged into this suite in the 0.2.0 release, and its repository is being archived; batch compression/conversion now lives here.
+
+![Hub Screen](https://raw.githubusercontent.com/marodriguezd/VideoSuite-TUI/main/assets/hub.png)
 
 ---
 
 ## 🚀 Overview
 
-Tired of complex GUI video editors or bloated software? Video Slice TUI brings professional-grade video processing directly to your terminal. It offers a clean, keyboard-centric workflow that simplifies common tasks like extracting highlights, creating chunks for social media, or concatenating multiple clips.
+Tired of complex GUI video editors or bloated software? VideoSuite TUI brings professional-grade video processing directly to your terminal — or to the mirrored desktop GUI, if you prefer. It offers a clean, keyboard-centric workflow that simplifies common tasks like extracting highlights, creating chunks for social media, or concatenating multiple clips.
 
 ## ✨ Key Features
 
@@ -23,17 +25,17 @@ Managing your project starts here. Select your main video and define your global
 ### ✂️ Video Clipper
 Extract specific moments with precision. Define multiple time ranges, preview durations, and choose between lightning-fast "Stream Copy" or frame-accurate "Re-encoding".
 
-![Clipper Tool](https://raw.githubusercontent.com/marodriguezd/Video-Slice-TUI/main/assets/clipper.png)
+![Clipper Tool](https://raw.githubusercontent.com/marodriguezd/VideoSuite-TUI/main/assets/clipper.png)
 
 ### 🔪 Video Splitter
 Automate your content creation. Split long videos by interval (MM:SS / HH:MM:SS) or by target total chunks with a single click. Ideal for platform-specific uploads.
 
-![Splitter Tool](https://raw.githubusercontent.com/marodriguezd/Video-Slice-TUI/main/assets/splitter.png)
+![Splitter Tool](https://raw.githubusercontent.com/marodriguezd/VideoSuite-TUI/main/assets/splitter.png)
 
 ### 🔗 Video Merger
 Combine multiple video files into a single, high-quality output. Add videos to your queue, manage their order, and merge them instantly using the concat protocol.
 
-![Merger Tool](https://raw.githubusercontent.com/marodriguezd/Video-Slice-TUI/main/assets/merger.png)
+![Merger Tool](https://raw.githubusercontent.com/marodriguezd/VideoSuite-TUI/main/assets/merger.png)
 
 ### 🗜️ Video Compressor
 Batch-compress or convert a whole queue of files. Add files or a folder (with optional subfolders), pick an output format (MP4/MKV/MOV/WEBM), a quality profile (CRF 19/23/26/30), an encoding speed preset and a filename suffix (`_compressed` by default), and run the batch with live progress. Unlike Clipper/Splitter, which use the Hub's shared video, Compressor keeps its own file queue inside its tab; the Hub's shared export folder is honoured when set.
@@ -54,8 +56,8 @@ Batch-compress or convert a whole queue of files. Add files or a folder (with op
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/marodriguezd/Video-Slice-TUI.git
-   cd Video-Slice-TUI
+   git clone https://github.com/marodriguezd/VideoSuite-TUI.git
+   cd VideoSuite-TUI
    ```
 
 2. **Start the app:** the launcher creates `.venv` and installs the Python dependencies the first time it runs.
@@ -129,7 +131,7 @@ python run_tests.py
 ## 🏛️ Project Structure
 
 ```
-Video-Slice-TUI/
+VideoSuite-TUI/
 ├── src/
 │   ├── main.py              # Unified entry point
 │   ├── logic/               # Core processing logic

@@ -88,7 +88,7 @@ def main():
     """Main entry point."""
     import argparse
 
-    parser = argparse.ArgumentParser(description="Test runner for Video-Slice-TUI")
+    parser = argparse.ArgumentParser(description="Test runner for VideoSuite TUI")
     parser.add_argument("--quick", action="store_true", help="Run only unit tests")
     parser.add_argument("--coverage", action="store_true", help="Run with coverage")
     parser.add_argument("--verbose", action="store_true", help="Verbose output")

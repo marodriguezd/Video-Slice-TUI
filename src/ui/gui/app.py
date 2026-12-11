@@ -19,7 +19,7 @@ class VideoSliceGUIApp(ctk.CTk):
         ctk.set_default_color_theme("blue")
         super().__init__()
 
-        self.title("Video Slice")
+        self.title("VideoSuite TUI")
         self.geometry("1120x760")
         self.minsize(900, 620)
         self.configure(fg_color="#111318")
@@ -52,7 +52,7 @@ class VideoSliceGUIApp(ctk.CTk):
 
         ctk.CTkLabel(
             self.sidebar,
-            text="VIDEO\nSLICE",
+            text="VIDEO\nSUITE",
             justify="left",
             font=ctk.CTkFont(size=25, weight="bold"),
             text_color="#f4f6fb",

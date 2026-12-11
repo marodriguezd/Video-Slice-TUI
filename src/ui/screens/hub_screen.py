@@ -91,7 +91,7 @@ class HubScreen(Container):
             super().__init__()
 
     def compose(self) -> ComposeResult:
-        yield Static("🎬 MEDIA SLICE TUI", id="app-header")
+        yield Static("🎬 VIDEOSUITE TUI", id="app-header")
         yield Label(
             "⚠️ Note: Resize terminal vertically if UI elements overlap.",
             classes="resize-warning",
