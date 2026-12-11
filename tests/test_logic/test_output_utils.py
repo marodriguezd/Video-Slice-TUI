@@ -72,23 +72,38 @@ class TestValidateOutputPath:
         assert valid is True
         assert error == ""
 
-    def test_nonexistent_path(self):
-        """Reject non-existent directory."""
-        valid, error = validate_output_path("/nonexistent/path")
-        assert valid is False
-        # Check error message indicates path issue
-        assert "writable" in error.lower() or "cannot determine" in error.lower()
+    def test_nonexistent_path(self, temp_dir):
+        """Accept a non-existent directory whose nearest existing parent is writable.
+
+        Contract (see validate_output_path docstring): validation checks the
+        nearest existing ancestor; ensure_output_dir creates the folder at
+        export time. The default output folders (clips_output/ and friends)
+        normally do not exist before exporting, so rejecting a non-existent
+        path would break the normal flow of every tool.
+        """
+        target = os.path.join(temp_dir, "does_not_exist_yet")
+        valid, error = validate_output_path(target)
+        assert valid is True
+        assert error == ""
 
     def test_readonly_path(self, temp_dir):
         """Test with read-only directory (if possible on platform)."""
         valid, error = validate_output_path(temp_dir)
         assert valid is True
 
-    def test_nested_nonexistent_path(self):
-        """Reject nested path that doesn't exist."""
-        valid, error = validate_output_path("/a/b/c/d/e/f")
-        assert valid is False
-        assert "writable" in error.lower() or "cannot determine" in error.lower()
+    def test_nested_nonexistent_path(self, temp_dir):
+        """Accept a nested non-existent path under a writable ancestor.
+
+        Same contract as test_nonexistent_path: ensure_output_dir creates
+        the whole nested structure at export time, so validation only needs
+        a writable existing ancestor. (The previous version of this test
+        used an absolute path under /, whose result depends on the test
+        runner's privileges — it fails when running as root.)
+        """
+        target = os.path.join(temp_dir, "a", "b", "c", "d")
+        valid, error = validate_output_path(target)
+        assert valid is True
+        assert error == ""
 
 
 class TestEnsureOutputDir:

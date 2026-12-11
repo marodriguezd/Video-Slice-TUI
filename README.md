@@ -3,7 +3,7 @@
 [![Python 3.14+](https://img.shields.io/badge/python-3.14+-blue.svg)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/github/license/marodriguezd/Video-Slice-TUI)](LICENSE)
 [![FFmpeg](https://img.shields.io/badge/FFmpeg-Required-green.svg)](https://ffmpeg.org/)
-[![Tests](https://img.shields.io/badge/Tests-125%20passed-yellow.svg)](#-testing)
+[![Tests](https://img.shields.io/badge/Tests-127%20passed-yellow.svg)](#-testing)
 
 **Video Slice TUI** is a modern, high-performance terminal interface designed for effortless video manipulation. Built with [Textual](https://github.com/Textualize/textual), it provides a suite of professional tools—Clipper, Splitter, Merger, and Compressor—powered by the robust FFmpeg engine. The Compressor tool was merged in from the former Video-Compressor-TUI project, so batch compression/conversion now lives in the same suite.
 
@@ -102,7 +102,7 @@ The TUI and desktop GUI both open native file and folder pickers. The TUI falls 
 
 ## 🧪 Testing
 
-The project includes a test suite covering unit, integration, and E2E scenarios. Last verified run (Python 3.14, Linux): **125 passed, 2 failed, 12 skipped, 6 errors**. The 2 failures are a pre-existing contract disagreement in `validate_output_path` (implementation accepts a path whose nearest existing parent is writable; two tests expect non-existent paths to be invalid) — pending a decision, not hidden. The 6 errors are the GUI scroll tests requiring Tkinter, which was not installed in that environment; CI installs `python3-tk`.
+The project includes a test suite covering unit, integration, and E2E scenarios. Last verified run (Python 3.14, Linux): **127 passed, 12 skipped, 6 errors**. The 6 errors are the GUI scroll tests requiring Tkinter, which was not installed in that environment; CI installs `python3-tk`.
 
 ### Run all tests:
 ```bash
