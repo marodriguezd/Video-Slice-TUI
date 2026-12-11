@@ -79,6 +79,29 @@ class TestTranscodeBuilder:
         assert "libx264" in cmd
         assert "128k" in cmd
 
+    def test_transcode_command_webm_uses_vp9_opus(self):
+        """WebM cannot carry H.264/AAC: the builder must map to VP9/Opus."""
+        cmd = build_transcode_command(
+            "/in.mp4", "/out.webm", crf=30, preset="fast", video_codec="libx264"
+        )
+
+        assert "libvpx-vp9" in cmd
+        assert "libopus" in cmd
+        assert "libx264" not in cmd
+        assert "aac" not in cmd
+        # VP9 constant-quality mode: -b:v 0 alongside -crf, no x264 preset.
+        assert "-preset" not in cmd
+        idx = cmd.index("-b:v")
+        assert cmd[idx + 1] == "0"
+        assert "30" in cmd
+        assert cmd[-1] == "/out.webm"
+
+    def test_transcode_command_webm_emit_progress(self):
+        cmd = build_transcode_command("/in.mp4", "/out.webm", emit_progress=True)
+        assert "libvpx-vp9" in cmd
+        assert "-progress" in cmd
+        assert "pipe:1" in cmd
+
     def test_output_filename_default_extension(self):
         assert build_output_filename("/tmp/video.mp4") == "video_compressed.mp4"
 
