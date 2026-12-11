@@ -2,6 +2,7 @@
 
 import customtkinter as ctk
 
+from i18n import init_locale
 from ui.gui.screens import ClipperGUI, CompressorGUI, HubGUI, MergerGUI, SplitterGUI
 
 
@@ -17,6 +18,7 @@ class VideoSliceGUIApp(ctk.CTk):
     }
 
     def __init__(self, start_tab: str | None = None, video_path: str | None = None):
+        init_locale()
         ctk.set_appearance_mode("dark")
         ctk.set_default_color_theme("blue")
         super().__init__()

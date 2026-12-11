@@ -8,6 +8,7 @@ from typing import Any
 
 DEFAULT_SPLITTER_MODE = "time"
 VALID_SPLITTER_MODES = {"time", "count"}
+VALID_LANGUAGES = {"en", "es"}
 
 
 def get_preferences_path() -> str:
@@ -54,6 +55,23 @@ def set_splitter_mode(mode: str, path: str | None = None) -> bool:
 
     prefs = load_preferences(path)
     prefs["splitter_mode"] = mode
+    return save_preferences(prefs, path)
+
+
+def get_language(path: str | None = None) -> str | None:
+    """Get the persisted UI language, or None if unset/invalid."""
+    prefs = load_preferences(path)
+    language = prefs.get("language")
+    return language if language in VALID_LANGUAGES else None
+
+
+def set_language(language: str, path: str | None = None) -> bool:
+    """Persist the UI language."""
+    if language not in VALID_LANGUAGES:
+        return False
+
+    prefs = load_preferences(path)
+    prefs["language"] = language
     return save_preferences(prefs, path)
 
 

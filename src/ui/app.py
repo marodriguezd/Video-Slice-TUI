@@ -5,6 +5,7 @@ import shutil
 from textual.app import App, ComposeResult
 from textual.widgets import Footer, Header
 
+from i18n import init_locale
 from ui.screens import HubScreen
 
 
@@ -37,6 +38,7 @@ class VideoSliceApp(App):
     ]
 
     def __init__(self, start_tab: str = None, video_path: str = None, **kwargs):
+        init_locale()
         super().__init__(**kwargs)
         self.start_tab = start_tab
         self.start_video_path = video_path

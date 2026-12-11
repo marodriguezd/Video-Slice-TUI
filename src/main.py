@@ -15,6 +15,7 @@ Usage:
 import argparse
 import sys
 
+from i18n import init_locale
 from ui import VideoSliceApp
 
 
@@ -36,6 +37,7 @@ def parse_args():
 
 
 def main():
+    init_locale()
     args = parse_args()
 
     tool = args.tool
