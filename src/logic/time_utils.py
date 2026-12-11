@@ -1,7 +1,5 @@
 """Time parsing and formatting utilities."""
 
-from datetime import timedelta
-
 
 def parse_time(s: str) -> float:
     """Parse a time string into seconds.
@@ -55,10 +53,9 @@ def format_hhmmss(seconds: float) -> str:
     """Format seconds into HH:MM:SS or MM:SS, preserving sub-second precision."""
     if seconds < 0:
         seconds = 0
-    
+
     total_seconds = int(seconds)
-    ms = int((seconds - total_seconds) * 100)
-    
+
     h = total_seconds // 3600
     m = (total_seconds % 3600) // 60
     s = total_seconds % 60
@@ -73,10 +70,10 @@ def format_hhmmss_with_ms(seconds: float) -> str:
     """Format seconds into HH:MM:SS.mm (with centiseconds)."""
     if seconds < 0:
         seconds = 0
-    
+
     total_seconds = int(seconds)
     ms = int((seconds - total_seconds) * 100)
-    
+
     h = total_seconds // 3600
     m = (total_seconds % 3600) // 60
     s = total_seconds % 60

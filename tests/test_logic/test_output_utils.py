@@ -1,13 +1,13 @@
 """Tests for output_utils module."""
 
-import pytest
 import os
+
 from logic import (
+    ensure_output_dir,
+    ensure_output_dir_verbose,
     get_default_output_path,
     get_output_directory,
     validate_output_path,
-    ensure_output_dir,
-    ensure_output_dir_verbose,
 )
 
 

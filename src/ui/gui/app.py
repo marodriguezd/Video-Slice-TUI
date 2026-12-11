@@ -1,6 +1,7 @@
 """Desktop shell for the optional CustomTkinter interface."""
 
 import customtkinter as ctk
+
 from ui.gui.screens import ClipperGUI, CompressorGUI, HubGUI, MergerGUI, SplitterGUI
 
 
@@ -40,13 +41,19 @@ class VideoSliceGUIApp(ctk.CTk):
             self._screens[name] = screen
 
         target = next(
-            (name for name in self.SCREENS if name.lower() == (start_tab or "hub").lower()),
+            (
+                name
+                for name in self.SCREENS
+                if name.lower() == (start_tab or "hub").lower()
+            ),
             "Hub",
         )
         self.show_screen(target)
 
     def _build_sidebar(self):
-        self.sidebar = ctk.CTkFrame(self, width=220, corner_radius=0, fg_color="#171a20")
+        self.sidebar = ctk.CTkFrame(
+            self, width=220, corner_radius=0, fg_color="#171a20"
+        )
         self.sidebar.grid(row=0, column=0, sticky="nsew")
         self.sidebar.grid_propagate(False)
         self.sidebar.grid_columnconfigure(0, weight=1)
@@ -90,7 +97,9 @@ class VideoSliceGUIApp(ctk.CTk):
 
     def _build_workspace(self):
         self.workspace = ctk.CTkFrame(self, fg_color="transparent", corner_radius=0)
-        self.workspace.grid(row=0, column=1, padx=(18, 24), pady=(20, 18), sticky="nsew")
+        self.workspace.grid(
+            row=0, column=1, padx=(18, 24), pady=(20, 18), sticky="nsew"
+        )
         self.workspace.grid_columnconfigure(0, weight=1)
         self.workspace.grid_rowconfigure(1, weight=1)
 
@@ -113,7 +122,9 @@ class VideoSliceGUIApp(ctk.CTk):
         )
         self.page_subtitle.grid(row=1, column=0, padx=20, pady=(2, 15), sticky="w")
 
-        self.content = ctk.CTkFrame(self.workspace, fg_color="transparent", corner_radius=0)
+        self.content = ctk.CTkFrame(
+            self.workspace, fg_color="transparent", corner_radius=0
+        )
         self.content.grid(row=1, column=0, sticky="nsew")
         self.content.grid_columnconfigure(0, weight=1)
         self.content.grid_rowconfigure(0, weight=1)

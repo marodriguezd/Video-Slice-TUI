@@ -12,8 +12,8 @@ Usage:
     python src/main.py --tool clipper --video video.mp4
 """
 
-import sys
 import argparse
+import sys
 
 from ui import VideoSliceApp
 
@@ -29,7 +29,9 @@ def parse_args():
         help="Start directly in the specified tool",
     )
     parser.add_argument("--video", "-v", help="Video file path to load on startup")
-    parser.add_argument("--gui", "-g", action="store_true", help="Launch the GUI version")
+    parser.add_argument(
+        "--gui", "-g", action="store_true", help="Launch the GUI version"
+    )
     return parser.parse_args()
 
 
@@ -42,12 +44,14 @@ def main():
     if args.gui:
         try:
             from ui.gui.app import VideoSliceGUIApp
+
             app = VideoSliceGUIApp(start_tab=tool, video_path=video_path)
             app.run()
         except ModuleNotFoundError as e:
             if e.name == "tkinter" or (e.name and e.name.startswith("_tkinter")):
                 print(
-                    "Error: the GUI needs Tkinter, a system package that pip cannot install.\n"
+                    "Error: the GUI needs Tkinter, a system package "
+                    "that pip cannot install.\n"
                     "Fedora: sudo dnf install python3-tkinter\n"
                     "Debian/Ubuntu: sudo apt install python3-tk\n"
                     "Arch Linux: sudo pacman -S tk"

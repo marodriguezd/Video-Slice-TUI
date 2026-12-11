@@ -8,6 +8,9 @@ the Hub is not rewritten for it. The Hub's shared export path is honoured
 when set (via ScreenBase's ``_custom_output_path``).
 """
 
+import os
+
+from textual import work
 from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.widgets import (
@@ -20,11 +23,9 @@ from textual.widgets import (
     Select,
     Static,
 )
-from textual import work
-import os
 
-from ui.components import ScreenBase
 from logic import (
+    COMPRESSOR_OUTPUT_NAME,
     QUALITY_PROFILES,
     build_output_filename,
     build_transcode_command,
@@ -34,8 +35,8 @@ from logic import (
     list_media_files_from_directory,
     run_ffmpeg_with_progress,
     validate_output_path,
-    COMPRESSOR_OUTPUT_NAME,
 )
+from ui.components import ScreenBase
 
 
 class CompressorScreen(ScreenBase):
@@ -74,8 +75,12 @@ class CompressorScreen(ScreenBase):
                 yield self.queue_table
 
                 with Horizontal(classes="control-row"):
-                    yield Button("Add Files", id="comp_add_files_btn", variant="primary")
-                    yield Button("Add Folder", id="comp_add_folder_btn", variant="primary")
+                    yield Button(
+                        "Add Files", id="comp_add_files_btn", variant="primary"
+                    )
+                    yield Button(
+                        "Add Folder", id="comp_add_folder_btn", variant="primary"
+                    )
                     yield Button("Remove Selected", id="comp_del_btn", variant="error")
                     yield Button("Clear Queue", id="comp_clear_btn", variant="error")
 
@@ -318,9 +323,12 @@ class CompressorScreen(ScreenBase):
 
             if success:
                 completed += 1
-                if os.path.exists(input_path) and os.path.exists(out_path):
-                    if os.path.getsize(out_path) >= os.path.getsize(input_path):
-                        not_smaller += 1
+                if (
+                    os.path.exists(input_path)
+                    and os.path.exists(out_path)
+                    and os.path.getsize(out_path) >= os.path.getsize(input_path)
+                ):
+                    not_smaller += 1
             else:
                 failed += 1
 

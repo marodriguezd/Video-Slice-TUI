@@ -1,7 +1,8 @@
 """Tests for time_utils module."""
 
 import pytest
-from logic import parse_time, format_hhmmss
+
+from logic import format_hhmmss, parse_time
 
 
 class TestParseTime:

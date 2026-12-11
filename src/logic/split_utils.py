@@ -3,7 +3,9 @@
 from .models import Range
 
 
-def build_ranges_by_interval(video_duration: float, chunk_seconds: float) -> list[Range]:
+def build_ranges_by_interval(
+    video_duration: float, chunk_seconds: float
+) -> list[Range]:
     """Build sequential ranges using a fixed chunk interval."""
     if video_duration <= 0:
         raise ValueError("Video duration must be > 0")

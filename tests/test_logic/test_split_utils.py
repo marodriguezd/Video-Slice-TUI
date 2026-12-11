@@ -2,7 +2,7 @@
 
 import pytest
 
-from logic import build_ranges_by_interval, build_ranges_by_count
+from logic import build_ranges_by_count, build_ranges_by_interval
 
 
 class TestBuildRangesByInterval:
