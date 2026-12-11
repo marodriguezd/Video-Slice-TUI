@@ -61,7 +61,7 @@ class SplitterScreen(ScreenBase):
 
     def _compose_content(self) -> ComposeResult:
         with Vertical(classes="screen-container"):
-            yield Static("✂️ MEDIA SPLITTER", classes="screen-title")
+            yield Static("🔪 MEDIA SPLITTER", classes="screen-title")
 
             with Vertical(classes="split-section"):
                 yield Label("⏱️ Split Settings", classes="section-header")
