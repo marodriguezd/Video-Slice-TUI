@@ -7,6 +7,7 @@ Usage:
     python src/main.py --tool clipper        # Open directly in Clipper
     python src/main.py --tool splitter       # Open directly in Splitter
     python src/main.py --tool merger         # Open directly in Merger
+    python src/main.py --tool compressor     # Open directly in Compressor (TUI only)
 
     python src/main.py --tool clipper --video video.mp4
 """
@@ -24,7 +25,7 @@ def parse_args():
     parser.add_argument(
         "--tool",
         "-t",
-        choices=["clipper", "splitter", "merger"],
+        choices=["clipper", "splitter", "merger", "compressor"],
         help="Start directly in the specified tool",
     )
     parser.add_argument("--video", "-v", help="Video file path to load on startup")

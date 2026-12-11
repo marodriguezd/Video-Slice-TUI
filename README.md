@@ -3,9 +3,9 @@
 [![Python 3.14+](https://img.shields.io/badge/python-3.14+-blue.svg)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/github/license/marodriguezd/Video-Slice-TUI)](LICENSE)
 [![FFmpeg](https://img.shields.io/badge/FFmpeg-Required-green.svg)](https://ffmpeg.org/)
-[![Tests](https://img.shields.io/badge/Tests-104%20passed-green.svg)](#-testing)
+[![Tests](https://img.shields.io/badge/Tests-125%20passed-yellow.svg)](#-testing)
 
-**Video Slice TUI** is a modern, high-performance terminal interface designed for effortless video manipulation. Built with [Textual](https://github.com/Textualize/textual), it provides a suite of professional tools—Clipper, Splitter, and Merger—powered by the robust FFmpeg engine.
+**Video Slice TUI** is a modern, high-performance terminal interface designed for effortless video manipulation. Built with [Textual](https://github.com/Textualize/textual), it provides a suite of professional tools—Clipper, Splitter, Merger, and Compressor—powered by the robust FFmpeg engine. The Compressor tool was merged in from the former Video-Compressor-TUI project, so batch compression/conversion now lives in the same suite.
 
 ![Hub Screen](https://raw.githubusercontent.com/marodriguezd/Video-Slice-TUI/main/assets/hub.png)
 
@@ -34,6 +34,11 @@ Automate your content creation. Split long videos by interval (MM:SS / HH:MM:SS)
 Combine multiple video files into a single, high-quality output. Add videos to your queue, manage their order, and merge them instantly using the concat protocol.
 
 ![Merger Tool](https://raw.githubusercontent.com/marodriguezd/Video-Slice-TUI/main/assets/merger.png)
+
+### 🗜️ Video Compressor
+Batch-compress or convert a whole queue of files. Add files or a folder (with optional subfolders), pick an output format (MP4/MKV/MOV/WEBM), a quality profile (CRF 19/23/26/30), an encoding speed preset and a filename suffix (`_compressed` by default), and run the batch with live progress. Unlike Clipper/Splitter, which use the Hub's shared video, Compressor keeps its own file queue inside its tab; the Hub's shared export folder is honoured when set.
+
+> Note: the Compressor tab is TUI-only for now. The CustomTkinter GUI does not have a Compressor tab yet (pending).
 
 ---
 
@@ -83,7 +88,7 @@ The TUI and desktop GUI both open native file and folder pickers. The TUI falls 
 | Flag | Description |
 |------|-------------|
 | `--gui`, `-g` | Launch the **GUI** version instead of TUI |
-| `--tool <name>` | Launch specific tool: `clipper`, `splitter`, or `merger` |
+| `--tool <name>` | Launch specific tool: `clipper`, `splitter`, `merger`, or `compressor` (TUI only) |
 | `--video <path>` | Pre-load a video file (used with clipper/splitter) |
 
 ### Keyboard Shortcuts
@@ -97,7 +102,7 @@ The TUI and desktop GUI both open native file and folder pickers. The TUI falls 
 
 ## 🧪 Testing
 
-The project includes a comprehensive test suite with 104 tests covering unit, integration, and E2E scenarios.
+The project includes a test suite covering unit, integration, and E2E scenarios. Last verified run (Python 3.14, Linux): **125 passed, 2 failed, 12 skipped, 6 errors**. The 2 failures are a pre-existing contract disagreement in `validate_output_path` (implementation accepts a path whose nearest existing parent is writable; two tests expect non-existent paths to be invalid) — pending a decision, not hidden. The 6 errors are the GUI scroll tests requiring Tkinter, which was not installed in that environment; CI installs `python3-tk`.
 
 ### Run all tests:
 ```bash
@@ -134,10 +139,11 @@ Video-Slice-TUI/
 │   │   ├── ffmpeg_builder.py # FFmpeg command building
 │   │   ├── input_parsing.py # Path cleaning utilities
 │   │   ├── output_utils.py  # Output path utilities
+│   │   ├── split_utils.py   # Split range generation
 │   │   └── models.py        # Domain models
 │   └── ui/                  # Terminal interface
 │       ├── app.py           # Main App class
-│       ├── screens/         # Tool screens (hub, clipper, splitter, merger)
+│       ├── screens/         # Tool screens (hub, clipper, splitter, merger, compressor)
 │       └── components/      # Reusable UI components
 ├── tests/                   # Test suite
 │   ├── test_logic/          # Unit tests

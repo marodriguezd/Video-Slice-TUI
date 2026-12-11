@@ -7,6 +7,7 @@ from textual.message import Message
 from ui.screens.clipper_screen import ClipperScreen
 from ui.screens.splitter_screen import SplitterScreen
 from ui.screens.merger_screen import MergerScreen
+from ui.screens.compressor_screen import CompressorScreen
 from ui.preferences import get_last_media_dir, set_last_media_dir
 from logic.input_parsing import clean_pasted_path
 import os
@@ -132,6 +133,8 @@ class HubScreen(Container):
                 yield SplitterScreen(id="splitter_screen")
             with TabPane("🔗 Merger", id="merger"):
                 yield MergerScreen(id="merger_screen")
+            with TabPane("🗜️ Compressor", id="compressor"):
+                yield CompressorScreen(id="compressor_screen")
 
     @property
     def tabbed_content(self) -> TabbedContent:
