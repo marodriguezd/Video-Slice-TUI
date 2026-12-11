@@ -1,7 +1,7 @@
 """Desktop shell for the optional CustomTkinter interface."""
 
 import customtkinter as ctk
-from ui.gui.screens import ClipperGUI, HubGUI, MergerGUI, SplitterGUI
+from ui.gui.screens import ClipperGUI, CompressorGUI, HubGUI, MergerGUI, SplitterGUI
 
 
 class VideoSliceGUIApp(ctk.CTk):
@@ -12,6 +12,7 @@ class VideoSliceGUIApp(ctk.CTk):
         "Clipper": ("✂", ClipperGUI),
         "Splitter": ("▤", SplitterGUI),
         "Merger": ("⇄", MergerGUI),
+        "Compressor": ("⇊", CompressorGUI),
     }
 
     def __init__(self, start_tab: str | None = None, video_path: str | None = None):
@@ -19,7 +20,7 @@ class VideoSliceGUIApp(ctk.CTk):
         ctk.set_default_color_theme("blue")
         super().__init__()
 
-        self.title("Video Slice")
+        self.title("VideoSuite TUI")
         self.geometry("1120x760")
         self.minsize(900, 620)
         self.configure(fg_color="#111318")
@@ -52,7 +53,7 @@ class VideoSliceGUIApp(ctk.CTk):
 
         ctk.CTkLabel(
             self.sidebar,
-            text="VIDEO\nSLICE",
+            text="VIDEO\nSUITE",
             justify="left",
             font=ctk.CTkFont(size=25, weight="bold"),
             text_color="#f4f6fb",
@@ -130,6 +131,7 @@ class VideoSliceGUIApp(ctk.CTk):
             "Clipper": "Create precise clips from selected time ranges",
             "Splitter": "Divide a video into consistent parts",
             "Merger": "Arrange and combine multiple video files",
+            "Compressor": "Batch-compress or convert a queue of files",
         }
         self.page_subtitle.configure(text=subtitles[name])
         for button_name, button in self._nav_buttons.items():

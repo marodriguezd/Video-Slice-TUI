@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "video-slice-tui"
-version = "0.2.0"
-description = "High-performance TUI suite for slicing, splitting, merging and compressing videos from the terminal, powered by FFmpeg."
+name = "videosuite-tui"
+version = "0.3.0"
+description = "VideoSuite TUI: a four-tool video suite (Clipper, Splitter, Merger, Compressor) with terminal (Textual) and desktop (CustomTkinter) interfaces, powered by FFmpeg."
 readme = "README.md"
 requires-python = ">=3.14"
 license = { text = "Apache-2.0" }

@@ -1,4 +1,4 @@
-"""Video Slice TUI main application."""
+"""VideoSuite TUI main application."""
 
 import asyncio
 import shutil
@@ -21,7 +21,9 @@ def check_ffmpeg_available() -> tuple[bool, str]:
 
 
 class VideoSliceApp(App):
-    """Main application class for Video Slice TUI."""
+    """Main application class for VideoSuite TUI."""
+
+    TITLE = "VideoSuite TUI"
 
     CSS = """
     Screen {

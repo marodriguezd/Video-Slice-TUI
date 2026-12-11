@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Video Slice TUI - Unified entry point for all video tools.
+VideoSuite TUI - Unified entry point for all video tools.
 
 Usage:
     python src/main.py                       # Hub with tabs
     python src/main.py --tool clipper        # Open directly in Clipper
     python src/main.py --tool splitter       # Open directly in Splitter
     python src/main.py --tool merger         # Open directly in Merger
-    python src/main.py --tool compressor     # Open directly in Compressor (TUI only)
+    python src/main.py --tool compressor     # Open directly in Compressor
 
     python src/main.py --tool clipper --video video.mp4
 """
@@ -20,7 +20,7 @@ from ui import VideoSliceApp
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Video Slice TUI - Clip, split, and merge videos"
+        description="VideoSuite TUI - Clip, split, merge and compress videos"
     )
     parser.add_argument(
         "--tool",
