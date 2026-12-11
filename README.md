@@ -104,7 +104,7 @@ The TUI and desktop GUI both open native file and folder pickers. The TUI falls 
 
 ## 🧪 Testing
 
-The project includes a test suite covering unit, integration, and E2E scenarios. Last verified run (Python 3.14, Linux, under Xvfb): **137 passed, 12 skipped**. In a headless run without `$DISPLAY`, the 8 GUI scroll tests error out at window creation (they pass with a display, e.g. `xvfb-run -a python -m pytest tests/ -q`); CI installs `python3-tk`.
+The project includes a test suite covering unit, integration, and E2E scenarios. Last verified run (Python 3.14, Linux, under Xvfb): **137 passed, 12 skipped**. In a headless run without `$DISPLAY`, the 8 GUI scroll tests error out at window creation (they pass with a display, e.g. `xvfb-run -a python -m pytest tests/ -q`); CI installs `python3-tk` + `xvfb` and runs the suite under `xvfb-run`.
 
 ### Run all tests:
 ```bash
