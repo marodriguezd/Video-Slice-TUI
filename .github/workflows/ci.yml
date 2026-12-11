@@ -6,7 +6,7 @@ on:
   pull_request:
 
 jobs:
-  test:
+  gauntlet:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,7 +26,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run tests
-        # The GUI scroll tests construct real Tk windows; they need a
-        # display, so the suite runs under a virtual framebuffer.
-        run: xvfb-run -a pytest tests/ -q
+      - name: Run the gauntlet
+        # The same single verification command as locally: format check,
+        # lint, guardrail tests, full suite. The script runs the suite
+        # under xvfb-run because there is no display here.
+        run: ./gauntlet.sh
