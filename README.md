@@ -3,7 +3,7 @@
 [![Python 3.14+](https://img.shields.io/badge/python-3.14+-blue.svg)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/github/license/marodriguezd/VideoSuite-TUI)](LICENSE)
 [![FFmpeg](https://img.shields.io/badge/FFmpeg-Required-green.svg)](https://ffmpeg.org/)
-[![Tests](https://img.shields.io/badge/Tests-129%20passed-yellow.svg)](#-testing)
+[![Tests](https://img.shields.io/badge/Tests-137%20passed-green.svg)](#-testing)
 
 **VideoSuite TUI** is a modern, high-performance video suite designed for effortless video manipulation. Built with [Textual](https://github.com/Textualize/textual) for the terminal and CustomTkinter for the desktop, it provides a suite of professional tools—Clipper, Splitter, Merger, and Compressor—powered by the robust FFmpeg engine.
 
@@ -104,7 +104,7 @@ The TUI and desktop GUI both open native file and folder pickers. The TUI falls 
 
 ## 🧪 Testing
 
-The project includes a test suite covering unit, integration, and E2E scenarios. Last verified run (Python 3.14, Linux): **129 passed, 12 skipped, 6 errors**. The 6 errors are the GUI scroll tests requiring Tkinter, which was not installed in that environment; CI installs `python3-tk`.
+The project includes a test suite covering unit, integration, and E2E scenarios. Last verified run (Python 3.14, Linux, under Xvfb): **137 passed, 12 skipped**. In a headless run without `$DISPLAY`, the 8 GUI scroll tests error out at window creation (they pass with a display, e.g. `xvfb-run -a python -m pytest tests/ -q`); CI installs `python3-tk`.
 
 ### Run all tests:
 ```bash
