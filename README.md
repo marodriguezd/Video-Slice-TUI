@@ -1,6 +1,6 @@
 # 🎬 Video Slice TUI
 
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.14+](https://img.shields.io/badge/python-3.14+-blue.svg)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/github/license/marodriguezd/Video-Slice-TUI)](LICENSE)
 [![FFmpeg](https://img.shields.io/badge/FFmpeg-Required-green.svg)](https://ffmpeg.org/)
 [![Tests](https://img.shields.io/badge/Tests-104%20passed-green.svg)](#-testing)
@@ -39,7 +39,7 @@ Combine multiple video files into a single, high-quality output. Add videos to y
 
 ## 🛠️ Prerequisites
 
-- **Python 3.10+**
+- **Python 3.14+**
 - **FFmpeg**: Must be installed and accessible in your system's PATH.
   - **Windows**: [gyan.dev](https://www.gyan.dev/ffmpeg/builds/)
   - **macOS**: `brew install ffmpeg`
