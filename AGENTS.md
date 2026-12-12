@@ -32,6 +32,7 @@ guardrail test, or the gauntlet itself — and this file only points at it.
 | Dependencies carry exact `==` pins, identical in `pyproject.toml` and `requirements.txt` | `tests/guardrails/test_packaging.py` |
 | Version is semver; the release tag is `v<major>.<minor>.<patch>` and equals the pyproject version | `tests/guardrails/test_packaging.py` |
 | UI languages are exactly EN/ES/DE/FR/IT/ZH; every catalog matches the English key set and placeholders | `tests/guardrails/test_i18n_parity.py` |
+| Executables are built by PyInstaller on Windows/macOS/Linux, smoke-tested (`--help`) before upload, and published only as pre-releases; FFmpeg stays an external, declared requirement | `tests/guardrails/test_distribution.py` |
 
 ## Solo disciplina
 
