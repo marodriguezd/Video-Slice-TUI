@@ -294,4 +294,14 @@ STRINGS = {
     "gui.subtitle_splitter": "Dividi un video in parti uniformi",
     "gui.video_placeholder": "Percorso del file video...",
     "gui.workspace": "AREA DI LAVORO VIDEO",
+    # Output path errors (src/logic/output_utils.py).
+    "output.cannot_determine_writable": (
+        "Impossibile determinare una posizione scrivibile per: {path}"
+    ),
+    "output.directory_not_writable": "Cartella non scrivibile: {path}",
+    "output.disk_full": "Disco pieno",
+    "output.folder_not_writable": "Cartella non scrivibile: {path}",
+    "output.os_error": "Errore di sistema: {error}",
+    "output.permission_denied": "Autorizzazione negata: {path}",
+    "output.readonly_filesystem": "File system di sola lettura: {path}",
 }

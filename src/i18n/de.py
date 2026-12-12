@@ -303,4 +303,14 @@ STRINGS = {
     "gui.subtitle_splitter": "Teile ein Video in gleichmäßige Teile",
     "gui.video_placeholder": "Pfad zur Videodatei...",
     "gui.workspace": "VIDEO-ARBEITSBEREICH",
+    # Output path errors (src/logic/output_utils.py).
+    "output.cannot_determine_writable": (
+        "Kein beschreibbarer Speicherort bestimmbar für: {path}"
+    ),
+    "output.directory_not_writable": "Verzeichnis nicht beschreibbar: {path}",
+    "output.disk_full": "Datenträger voll",
+    "output.folder_not_writable": "Ordner nicht beschreibbar: {path}",
+    "output.os_error": "Systemfehler: {error}",
+    "output.permission_denied": "Zugriff verweigert: {path}",
+    "output.readonly_filesystem": "Schreibgeschütztes Dateisystem: {path}",
 }

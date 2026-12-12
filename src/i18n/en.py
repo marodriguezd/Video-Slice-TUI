@@ -266,4 +266,14 @@ STRINGS = {
     "gui.subtitle_splitter": "Divide a video into consistent parts",
     "gui.video_placeholder": "Path to video file...",
     "gui.workspace": "VIDEO WORKSPACE",
+    # Output path errors (src/logic/output_utils.py).
+    "output.cannot_determine_writable": (
+        "Cannot determine a writable location for: {path}"
+    ),
+    "output.directory_not_writable": "Directory is not writable: {path}",
+    "output.disk_full": "Disk full",
+    "output.folder_not_writable": "Folder is not writable: {path}",
+    "output.os_error": "OS error: {error}",
+    "output.permission_denied": "Permission denied: {path}",
+    "output.readonly_filesystem": "Read-only file system: {path}",
 }

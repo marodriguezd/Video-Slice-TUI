@@ -267,4 +267,12 @@ STRINGS = {
     "gui.subtitle_splitter": "将视频分割成均匀的部分",
     "gui.video_placeholder": "视频文件路径……",
     "gui.workspace": "视频工作区",
+    # Output path errors (src/logic/output_utils.py).
+    "output.cannot_determine_writable": "无法确定可写位置: {path}",
+    "output.directory_not_writable": "目录不可写: {path}",
+    "output.disk_full": "磁盘已满",
+    "output.folder_not_writable": "文件夹不可写: {path}",
+    "output.os_error": "系统错误: {error}",
+    "output.permission_denied": "权限被拒绝: {path}",
+    "output.readonly_filesystem": "只读文件系统: {path}",
 }
