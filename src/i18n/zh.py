@@ -93,6 +93,9 @@ STRINGS = {
     # Hub screen (TUI).
     "hub.export_placeholder": "默认路径（视频文件夹）……",
     "hub.export_to": "📁 导出到",
+    "hub.language": "🌐 语言",
+    "hub.language_auto": "自动（系统）",
+    "hub.language_restart_note": "语言更改将在下次启动应用时生效。",
     "hub.main_media": "🎬 主媒体（视频/音频）",
     "hub.no_media_selected": "未选择媒体……",
     "hub.remove": "删除",

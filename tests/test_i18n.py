@@ -11,7 +11,7 @@ from i18n.es import STRINGS as ES_STRINGS
 from i18n.fr import STRINGS as FR_STRINGS
 from i18n.it import STRINGS as IT_STRINGS
 from i18n.zh import STRINGS as ZH_STRINGS
-from ui.preferences import get_language, set_language
+from ui.preferences import clear_language, get_language, set_language
 
 CATALOGS = {
     "en": EN_STRINGS,
@@ -123,6 +123,35 @@ class TestLanguagePreference:
         pref_file = str(tmp_path / "preferences.json")
         assert not set_language("pt", pref_file)
         assert get_language(pref_file) is None
+
+    def test_clear_language_restores_system_resolution(self, tmp_path):
+        pref_file = str(tmp_path / "preferences.json")
+        assert set_language("de", pref_file)
+        assert get_language(pref_file) == "de"
+        assert clear_language(pref_file)
+        assert get_language(pref_file) is None
+        # Clearing twice is harmless.
+        assert clear_language(pref_file)
+
+
+class TestLanguageOptions:
+    def test_options_cover_the_closed_set_with_auto_first(self):
+        i18n.set_locale("en")
+        options = i18n.language_options()
+        assert options[0] == ("Auto (system)", None)
+        assert [code for _, code in options[1:]] == list(i18n.SUPPORTED_LOCALES)
+        assert [label for label, _ in options[1:]] == [
+            "English",
+            "Español",
+            "Deutsch",
+            "Français",
+            "Italiano",
+            "简体中文",
+        ]
+
+    def test_auto_label_is_localized(self):
+        i18n.set_locale("es")
+        assert i18n.language_options()[0][0] == "Automático (sistema)"
 
     def test_existing_preferences_keep_working(self, tmp_path):
         from ui.preferences import get_splitter_mode, set_splitter_mode
