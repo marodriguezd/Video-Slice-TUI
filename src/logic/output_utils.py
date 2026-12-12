@@ -3,6 +3,8 @@
 import errno
 import os
 
+from i18n import t
+
 
 def get_default_output_path(source_path: str | None, folder_name: str) -> str:
     """Get the default output directory path based on source file location."""
@@ -33,9 +35,9 @@ def validate_output_path(path: str) -> tuple[bool, str]:
 
     if check and os.path.exists(check):
         if not os.access(check, os.W_OK):
-            return False, f"Folder is not writable: {check}"
+            return False, t("output.folder_not_writable", path=check)
         return True, ""
-    return False, f"Cannot determine a writable location for: {path}"
+    return False, t("output.cannot_determine_writable", path=path)
 
 
 def ensure_output_dir(path: str) -> bool:
@@ -63,18 +65,18 @@ def ensure_output_dir_verbose(path: str) -> tuple[bool, str]:
     """
     if os.path.exists(path):
         if not os.access(path, os.W_OK):
-            return False, f"Directory is not writable: {path}"
+            return False, t("output.directory_not_writable", path=path)
         return True, ""
 
     try:
         os.makedirs(path, exist_ok=True)
         return True, ""
     except PermissionError:
-        return False, f"Permission denied: {path}"
+        return False, t("output.permission_denied", path=path)
     except OSError as e:
         if e.errno == errno.ENOSPC:
-            return False, "Disk full"
+            return False, t("output.disk_full")
         elif e.errno == errno.EROFS:
-            return False, f"Read-only file system: {path}"
+            return False, t("output.readonly_filesystem", path=path)
         else:
-            return False, f"OS error: {e}"
+            return False, t("output.os_error", error=e)

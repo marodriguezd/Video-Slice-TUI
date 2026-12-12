@@ -300,4 +300,16 @@ STRINGS = {
     "gui.subtitle_splitter": "Divide un vídeo en partes uniformes",
     "gui.video_placeholder": "Ruta del archivo de vídeo...",
     "gui.workspace": "ESPACIO DE TRABAJO DE VÍDEO",
+    # Output path errors (src/logic/output_utils.py).
+    "output.cannot_determine_writable": (
+        "No se puede determinar una ubicación con permisos de escritura para: {path}"
+    ),
+    "output.directory_not_writable": (
+        "El directorio no tiene permisos de escritura: {path}"
+    ),
+    "output.disk_full": "Disco lleno",
+    "output.folder_not_writable": "La carpeta no tiene permisos de escritura: {path}",
+    "output.os_error": "Error del sistema operativo: {error}",
+    "output.permission_denied": "Permiso denegado: {path}",
+    "output.readonly_filesystem": "Sistema de archivos de solo lectura: {path}",
 }

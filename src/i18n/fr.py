@@ -320,4 +320,17 @@ STRINGS = {
     "gui.subtitle_splitter": "Divise une vidéo en parties uniformes",
     "gui.video_placeholder": "Chemin du fichier vidéo...",
     "gui.workspace": "ESPACE DE TRAVAIL VIDÉO",
+    # Output path errors (src/logic/output_utils.py).
+    "output.cannot_determine_writable": (
+        "Impossible de déterminer un emplacement "
+        "accessible en écriture pour\u00a0: {path}"
+    ),
+    "output.directory_not_writable": (
+        "Répertoire non accessible en écriture\u00a0: {path}"
+    ),
+    "output.disk_full": "Disque plein",
+    "output.folder_not_writable": "Dossier non accessible en écriture\u00a0: {path}",
+    "output.os_error": "Erreur système\u00a0: {error}",
+    "output.permission_denied": "Autorisation refusée\u00a0: {path}",
+    "output.readonly_filesystem": "Système de fichiers en lecture seule\u00a0: {path}",
 }

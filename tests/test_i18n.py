@@ -162,3 +162,34 @@ class TestLanguageOptions:
         # Writing the language must not clobber other preferences.
         assert get_splitter_mode(pref_file) == "count"
         assert get_language(pref_file) == "es"
+
+
+class TestOutputUtilsLocalization:
+    def test_validate_output_path_message_is_localized(self, tmp_path, monkeypatch):
+        import i18n as i18n_module
+        from logic import output_utils
+
+        monkeypatch.setattr(output_utils.os, "access", lambda p, m: False)
+        target = str(tmp_path / "out")
+
+        i18n_module.set_locale("en")
+        ok, msg = output_utils.validate_output_path(target)
+        assert not ok
+        assert msg == f"Folder is not writable: {tmp_path}"
+
+        i18n_module.set_locale("es")
+        ok, msg = output_utils.validate_output_path(target)
+        assert not ok
+        assert msg == (f"La carpeta no tiene permisos de escritura: {tmp_path}")
+
+    def test_ensure_output_dir_verbose_message_is_localized(
+        self, tmp_path, monkeypatch
+    ):
+        import i18n as i18n_module
+        from logic import output_utils
+
+        monkeypatch.setattr(output_utils.os, "access", lambda p, m: False)
+        i18n_module.set_locale("de")
+        ok, msg = output_utils.ensure_output_dir_verbose(str(tmp_path))
+        assert not ok
+        assert msg == f"Verzeichnis nicht beschreibbar: {tmp_path}"
