@@ -48,6 +48,21 @@ The Compressor tab exists in both interfaces: the TUI and the desktop GUI.
 
 ---
 
+## 📥 Download
+
+Pre-built executables are attached to each release on the
+[Releases page](https://github.com/marodriguezd/VideoSuite-TUI/releases):
+`VideoSuite-windows-x64.exe`, `VideoSuite-macos-arm64` and
+`VideoSuite-linux-x64` — no Python installation needed.
+
+**FFmpeg is not included in the executables.** VideoSuite drives the
+system `ffmpeg`/`ffprobe`, so install FFmpeg (see Prerequisites below)
+and make sure it is on your `PATH`; the app checks at startup and tells
+you if it is missing. Prefer running from source? That route is
+unchanged — see Installation below.
+
+---
+
 ## 🛠️ Prerequisites
 
 - **Python 3.14+**
