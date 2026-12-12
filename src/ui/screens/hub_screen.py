@@ -163,7 +163,7 @@ class HubScreen(Container):
                 self.language_select = Select(
                     language_options(),
                     value=get_language(),
-                    allow_blank=True,
+                    allow_blank=False,
                     id="hub_language_select",
                 )
                 yield self.language_select
