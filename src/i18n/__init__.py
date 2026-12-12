@@ -7,8 +7,8 @@ locales fall back to English for any missing key.
 The active locale is resolved, in order, from:
 1. the ``VIDEOSUITE_LANG`` environment variable,
 2. the saved ``language`` preference (see ``ui.preferences``),
-3. the system locale (Spanish locales map to ``"es"``, everything
-   else to English).
+3. the system locale (its base code is used when it is one of the
+   supported locales, English otherwise).
 """
 
 from __future__ import annotations
@@ -16,14 +16,25 @@ from __future__ import annotations
 import locale as _locale_module
 import os
 
+from .de import STRINGS as _DE_STRINGS
 from .en import STRINGS as _EN_STRINGS
 from .es import STRINGS as _ES_STRINGS
+from .fr import STRINGS as _FR_STRINGS
+from .it import STRINGS as _IT_STRINGS
+from .zh import STRINGS as _ZH_STRINGS
 
-SUPPORTED_LOCALES = ("en", "es")
+SUPPORTED_LOCALES = ("en", "es", "de", "fr", "it", "zh")
 DEFAULT_LOCALE = "en"
 ENV_VAR = "VIDEOSUITE_LANG"
 
-_CATALOGS = {"en": _EN_STRINGS, "es": _ES_STRINGS}
+_CATALOGS = {
+    "en": _EN_STRINGS,
+    "es": _ES_STRINGS,
+    "de": _DE_STRINGS,
+    "fr": _FR_STRINGS,
+    "it": _IT_STRINGS,
+    "zh": _ZH_STRINGS,
+}
 
 _active_locale: str | None = None
 
@@ -41,7 +52,8 @@ def _system_locale() -> str:
         name = _locale_module.getlocale()[0] or ""
     except Exception:
         name = ""
-    return "es" if _normalize(name) == "es" else DEFAULT_LOCALE
+    base = _normalize(name)
+    return base if base in SUPPORTED_LOCALES else DEFAULT_LOCALE
 
 
 def resolve_locale() -> str:
