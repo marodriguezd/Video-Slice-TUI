@@ -99,6 +99,11 @@ STRINGS = {
     # Hub screen (TUI).
     "hub.export_placeholder": "Percorso predefinito (cartella del video)...",
     "hub.export_to": "📁 ESPORTA IN",
+    "hub.language": "🌐 LINGUA",
+    "hub.language_auto": "Automatica (sistema)",
+    "hub.language_restart_note": (
+        "Il cambio di lingua verrà applicato al prossimo avvio dell'applicazione."
+    ),
     "hub.main_media": "🎬 FILE PRINCIPALE (VIDEO/AUDIO)",
     "hub.no_media_selected": "Nessun file selezionato...",
     "hub.remove": "RIMUOVI",

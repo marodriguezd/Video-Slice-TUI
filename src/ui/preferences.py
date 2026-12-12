@@ -75,6 +75,13 @@ def set_language(language: str, path: str | None = None) -> bool:
     return save_preferences(prefs, path)
 
 
+def clear_language(path: str | None = None) -> bool:
+    """Remove the persisted UI language (back to system resolution)."""
+    prefs = load_preferences(path)
+    prefs.pop("language", None)
+    return save_preferences(prefs, path)
+
+
 def get_last_media_dir(path: str | None = None) -> str | None:
     """Get the last used media directory if it is still valid."""
     prefs = load_preferences(path)

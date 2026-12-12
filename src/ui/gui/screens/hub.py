@@ -3,9 +3,15 @@ from tkinter import filedialog, messagebox
 
 import customtkinter as ctk
 
-from i18n import t
+from i18n import language_options, t
 from logic.input_parsing import clean_pasted_path
-from ui.preferences import get_last_media_dir, set_last_media_dir
+from ui.preferences import (
+    clear_language,
+    get_language,
+    get_last_media_dir,
+    set_language,
+    set_last_media_dir,
+)
 
 
 class HubGUI(ctk.CTkFrame):
@@ -68,9 +74,48 @@ class HubGUI(ctk.CTkFrame):
         )
         self.export_button.grid(row=0, column=2, padx=10, pady=10)
 
+        # Language selection section
+        self.language_frame = ctk.CTkFrame(self)
+        self.language_frame.grid(row=3, column=0, padx=20, pady=10, sticky="ew")
+
+        self.language_label = ctk.CTkLabel(
+            self.language_frame, text=t("hub.language"), font=ctk.CTkFont(weight="bold")
+        )
+        self.language_label.grid(row=0, column=0, padx=10, pady=10, sticky="w")
+
+        self._language_options = language_options()
+        current_language = get_language()
+        current_index = next(
+            (
+                index
+                for index, (_, code) in enumerate(self._language_options)
+                if code == current_language
+            ),
+            0,
+        )
+        self.language_var = ctk.StringVar(
+            value=self._language_options[current_index][0]
+        )
+        self.language_menu = ctk.CTkOptionMenu(
+            self.language_frame,
+            values=[label for label, _ in self._language_options],
+            variable=self.language_var,
+            command=self._on_language_selected,
+        )
+        self.language_menu.grid(row=0, column=1, padx=10, pady=10, sticky="w")
+
+        self.language_note = ctk.CTkLabel(
+            self.language_frame,
+            text=t("hub.language_restart_note"),
+            text_color="gray",
+        )
+        self.language_note.grid(
+            row=1, column=0, columnspan=2, padx=10, pady=(0, 10), sticky="w"
+        )
+
         # Status Label
         self.status_label = ctk.CTkLabel(self, text="", text_color="gray")
-        self.status_label.grid(row=3, column=0, padx=20, pady=10)
+        self.status_label.grid(row=4, column=0, padx=20, pady=10)
 
         # Initialize entries with shared state
         self._update_ui_from_state()
@@ -83,6 +128,14 @@ class HubGUI(ctk.CTkFrame):
         if self.shared_state.get("export_path"):
             self.export_entry.delete(0, ctk.END)
             self.export_entry.insert(0, self.shared_state["export_path"])
+
+    def _on_language_selected(self, choice):
+        """Persist the picked language; it applies on the next start."""
+        code = dict(self._language_options)[choice]
+        if code is None:
+            clear_language()
+        else:
+            set_language(code)
 
     def _on_video_entry_change(self, event=None):
         path = clean_pasted_path(self.video_entry.get())

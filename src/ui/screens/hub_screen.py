@@ -4,11 +4,25 @@ from textual.app import ComposeResult
 from textual.containers import Container, Horizontal, Vertical
 from textual.message import Message
 from textual.reactive import reactive
-from textual.widgets import Button, Input, Label, Static, TabbedContent, TabPane
+from textual.widgets import (
+    Button,
+    Input,
+    Label,
+    Select,
+    Static,
+    TabbedContent,
+    TabPane,
+)
 
-from i18n import t
+from i18n import language_options, t
 from logic.input_parsing import clean_pasted_path
-from ui.preferences import get_last_media_dir, set_last_media_dir
+from ui.preferences import (
+    clear_language,
+    get_language,
+    get_last_media_dir,
+    set_language,
+    set_last_media_dir,
+)
 from ui.screens.clipper_screen import ClipperScreen
 from ui.screens.compressor_screen import CompressorScreen
 from ui.screens.merger_screen import MergerScreen
@@ -65,6 +79,14 @@ class HubScreen(Container):
     }
     #hub_browse_video_btn, #hub_browse_export_btn {
         width: 1fr;
+    }
+    .language-note {
+        color: $text-muted;
+        text-style: italic;
+    }
+    #hub_language_select {
+        margin-bottom: 1;
+        background: $boost;
     }
     #hub_clear_video_btn, #hub_clear_export_btn {
         width: 12;
@@ -136,6 +158,17 @@ class HubScreen(Container):
                         t("hub.remove"), id="hub_clear_export_btn", variant="error"
                     )
 
+            with Vertical(classes="hub-section"):
+                yield Label(t("hub.language"))
+                self.language_select = Select(
+                    language_options(),
+                    value=get_language(),
+                    allow_blank=False,
+                    id="hub_language_select",
+                )
+                yield self.language_select
+                yield Static(t("hub.language_restart_note"), classes="language-note")
+
             with TabPane("✂️ Clipper", id="clipper"):
                 yield ClipperScreen(id="clipper_screen")
             with TabPane("🔪 Splitter", id="splitter"):
@@ -196,6 +229,20 @@ class HubScreen(Container):
 
         elif btn == "hub_clear_export_btn":
             self.shared_export_path = ""
+
+    def on_select_changed(self, event: Select.Changed) -> None:
+        """Persist the language picked in the Hub selector.
+
+        Other screens inside the Hub also use Select widgets and their
+        Changed messages bubble up here, so only react to our own.
+        The choice applies on the next start (see the note in the UI).
+        """
+        if event.select is not self.language_select:
+            return
+        if event.value is None:
+            clear_language()
+        else:
+            set_language(str(event.value))
 
     def open_file_dialog(self, callback):
         """Open a native file picker, with a path-entry fallback."""

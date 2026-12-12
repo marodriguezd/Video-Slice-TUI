@@ -27,6 +27,16 @@ SUPPORTED_LOCALES = ("en", "es", "de", "fr", "it", "zh")
 DEFAULT_LOCALE = "en"
 ENV_VAR = "VIDEOSUITE_LANG"
 
+# Each supported locale named in its own language, for selector UIs.
+LANGUAGE_NAMES = {
+    "en": "English",
+    "es": "Español",
+    "de": "Deutsch",
+    "fr": "Français",
+    "it": "Italiano",
+    "zh": "简体中文",
+}
+
 _CATALOGS = {
     "en": _EN_STRINGS,
     "es": _ES_STRINGS,
@@ -103,6 +113,17 @@ def get_locale() -> str:
     return init_locale()
 
 
+def language_options() -> list[tuple[str, str | None]]:
+    """Selector entries: ``(label, locale code)``, Auto first.
+
+    The Auto entry carries ``None``: it means "no saved preference",
+    so the locale falls back to the system resolution.
+    """
+    options = [(t("hub.language_auto"), None)]
+    options.extend((LANGUAGE_NAMES[code], code) for code in SUPPORTED_LOCALES)
+    return options
+
+
 def t(key: str, **fmt: object) -> str:
     """Translate ``key`` into the active locale.
 
@@ -119,9 +140,11 @@ def t(key: str, **fmt: object) -> str:
 __all__ = [
     "DEFAULT_LOCALE",
     "ENV_VAR",
+    "LANGUAGE_NAMES",
     "SUPPORTED_LOCALES",
     "get_locale",
     "init_locale",
+    "language_options",
     "resolve_locale",
     "set_locale",
     "t",
