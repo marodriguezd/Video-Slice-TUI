@@ -8,7 +8,7 @@ from typing import Any
 
 DEFAULT_SPLITTER_MODE = "time"
 VALID_SPLITTER_MODES = {"time", "count"}
-VALID_LANGUAGES = {"en", "es"}
+VALID_LANGUAGES = {"en", "es", "de", "fr", "it", "zh"}
 
 
 def get_preferences_path() -> str:

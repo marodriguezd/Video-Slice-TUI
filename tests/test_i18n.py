@@ -5,11 +5,22 @@ import string
 import pytest
 
 import i18n
+from i18n.de import STRINGS as DE_STRINGS
 from i18n.en import STRINGS as EN_STRINGS
 from i18n.es import STRINGS as ES_STRINGS
+from i18n.fr import STRINGS as FR_STRINGS
+from i18n.it import STRINGS as IT_STRINGS
+from i18n.zh import STRINGS as ZH_STRINGS
 from ui.preferences import get_language, set_language
 
-CATALOGS = {"en": EN_STRINGS, "es": ES_STRINGS}
+CATALOGS = {
+    "en": EN_STRINGS,
+    "es": ES_STRINGS,
+    "de": DE_STRINGS,
+    "fr": FR_STRINGS,
+    "it": IT_STRINGS,
+    "zh": ZH_STRINGS,
+}
 
 
 @pytest.fixture(autouse=True)
@@ -25,7 +36,8 @@ def _placeholders(text: str) -> list[str]:
 
 class TestCatalogParity:
     def test_same_key_set(self):
-        assert set(EN_STRINGS) == set(ES_STRINGS)
+        for code, catalog in CATALOGS.items():
+            assert set(catalog) == set(EN_STRINGS), code
 
     def test_all_values_are_non_empty_strings(self):
         for catalog in CATALOGS.values():
@@ -34,8 +46,12 @@ class TestCatalogParity:
                 assert value.strip(), key
 
     def test_placeholders_match_between_locales(self):
-        for key, en_text in EN_STRINGS.items():
-            assert _placeholders(en_text) == _placeholders(ES_STRINGS[key]), key
+        for code, catalog in CATALOGS.items():
+            for key, en_text in EN_STRINGS.items():
+                assert _placeholders(en_text) == _placeholders(catalog[key]), (
+                    code,
+                    key,
+                )
 
 
 class TestLookup:
@@ -56,7 +72,7 @@ class TestLookup:
             assert i18n.t(key) == expected
 
     def test_unknown_locale_falls_back_to_english(self):
-        i18n.set_locale("fr")
+        i18n.set_locale("pt")
         assert i18n.get_locale() == "en"
         assert i18n.t("common.ready") == EN_STRINGS["common.ready"]
 
@@ -79,6 +95,21 @@ class TestLookup:
         assert i18n.t("common.ready") == "Listo"
 
 
+class TestAllLocales:
+    @pytest.mark.parametrize("code", ["en", "es", "de", "fr", "it", "zh"])
+    def test_locale_activates_and_translates(self, code):
+        i18n.set_locale(code)
+        assert i18n.get_locale() == code
+        for key in ("common.ready", "hub.select_media", "clipper.add_range"):
+            assert i18n.t(key) == CATALOGS[code][key]
+
+    @pytest.mark.parametrize(
+        "code", ["de_DE.UTF-8", "fr_FR", "it-IT", "zh_CN.UTF-8", "es_ES"]
+    )
+    def test_system_style_codes_normalize(self, code):
+        assert i18n.set_locale(code) == code.replace("-", "_").split("_")[0].lower()
+
+
 class TestLanguagePreference:
     def test_roundtrip(self, tmp_path):
         pref_file = str(tmp_path / "preferences.json")
@@ -90,7 +121,7 @@ class TestLanguagePreference:
 
     def test_invalid_language_rejected(self, tmp_path):
         pref_file = str(tmp_path / "preferences.json")
-        assert not set_language("fr", pref_file)
+        assert not set_language("pt", pref_file)
         assert get_language(pref_file) is None
 
     def test_existing_preferences_keep_working(self, tmp_path):
