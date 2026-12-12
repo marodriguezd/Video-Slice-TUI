@@ -8,6 +8,7 @@ from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.widgets import Button, DataTable, Input, Label, ProgressBar, Static
 
+from i18n import t
 from logic import (
     MERGER_OUTPUT_NAME,
     build_concat_command,
@@ -63,36 +64,52 @@ class MergerScreen(ScreenBase):
             yield Static("🔗 MEDIA MERGER", classes="screen-title")
 
             with Vertical(classes="input-section"):
-                yield Label("📁 SOURCE FILES", classes="section-header")
+                yield Label(t("merger.source_files"), classes="section-header")
                 with Horizontal(classes="control-row"):
-                    yield Button("Add Media", id="add_videos_btn", variant="primary")
-                    yield Button("Clear All", id="clear_all_btn", variant="error")
+                    yield Button(
+                        t("common.add_media"), id="add_videos_btn", variant="primary"
+                    )
+                    yield Button(
+                        t("common.clear_all"), id="clear_all_btn", variant="error"
+                    )
 
             with Vertical(classes="data-section"):
-                yield Static("📋 MERGE QUEUE", classes="section-header")
+                yield Static(t("merger.queue"), classes="section-header")
                 self.videos_table = DataTable()
-                self.videos_table.add_columns("Path")
+                self.videos_table.add_columns(t("table.path"))
                 self.videos_table.cursor_type = "row"
                 yield self.videos_table
 
                 with Horizontal(classes="control-row"):
-                    yield Button("Remove Selected", id="del_video_btn", variant="error")
+                    yield Button(
+                        t("common.remove_selected"),
+                        id="del_video_btn",
+                        variant="error",
+                    )
 
             with Vertical(classes="output-section"):
-                yield Label("📁 EXPORT ROUTE", classes="section-header")
-                self.output_input = Input(placeholder="Path...", disabled=True)
+                yield Label(t("merger.export_route"), classes="section-header")
+                self.output_input = Input(
+                    placeholder=t("merger.path_placeholder"), disabled=True
+                )
                 yield self.output_input
 
                 with Horizontal(classes="control-row"):
                     yield Button(
-                        "Select Folder", id="output_browse_btn", variant="primary"
+                        t("merger.select_folder"),
+                        id="output_browse_btn",
+                        variant="primary",
                     )
                     yield Button(
-                        "Use Default", id="output_default_btn", variant="error"
+                        t("merger.use_default"),
+                        id="output_default_btn",
+                        variant="error",
                     )
 
             with Horizontal(classes="export-row"):
-                yield Button("START MERGE", id="export_btn", variant="success")
+                yield Button(
+                    t("merger.start_merge"), id="export_btn", variant="success"
+                )
 
             with Vertical(classes="progress-section"):
                 self.progress_label = Static("")
@@ -119,7 +136,7 @@ class MergerScreen(ScreenBase):
             self._videos = []
             self.videos_table.clear()
             self._custom_output_path = None
-            self.show_status("🗑️ All videos cleared from queue", "warning")
+            self.show_status(f"🗑️ {t('merger.queue_cleared')}", "warning")
 
             if hasattr(self, "output_input"):
                 default_path = self._get_default_output_path()
@@ -143,7 +160,9 @@ class MergerScreen(ScreenBase):
                     self._custom_output_path = folder_path
                     self.output_input.value = folder_path
                     self.output_input.disabled = False
-                    self.show_status(f"📁 Output set to: {folder_path}", "success")
+                    self.show_status(
+                        f"📁 {t('merger.output_set', path=folder_path)}", "success"
+                    )
 
             self.open_folder_dialog(handle_folder)
 
@@ -152,7 +171,10 @@ class MergerScreen(ScreenBase):
             default_path = self._get_default_output_path()
             self.output_input.value = default_path
             self.output_input.disabled = True
-            self.show_status(f"📁 Using default output: {default_path}", "success")
+            self.show_status(
+                f"📁 {t('merger.using_default_output', path=default_path)}",
+                "success",
+            )
 
     def _get_default_output_path(self) -> str:
         """Get the default output directory path."""
@@ -173,7 +195,7 @@ class MergerScreen(ScreenBase):
             self.videos_table.add_row(path)
 
         count = len(file_paths)
-        self.show_status(f"✅ Added {count} video(s)", "success")
+        self.show_status(f"✅ {t('merger.added_videos', count=count)}", "success")
 
         if self._custom_output_path is None and hasattr(self, "output_input"):
             default_path = self._get_default_output_path()
@@ -183,7 +205,7 @@ class MergerScreen(ScreenBase):
     def delete_selected_video(self):
         try:
             if self.videos_table.row_count == 0:
-                self.show_status("⚠️ No videos to delete", "warning")
+                self.show_status(f"⚠️ {t('merger.no_videos_delete')}", "warning")
                 return
 
             cursor_row = self.videos_table.cursor_row
@@ -197,16 +219,17 @@ class MergerScreen(ScreenBase):
                 self.videos_table.add_row(path)
 
             self.show_status(
-                f"🗑️ Deleted: {os.path.basename(path_to_delete)}", "warning"
+                "🗑️ " + t("merger.deleted_file", name=os.path.basename(path_to_delete)),
+                "warning",
             )
 
         except Exception as exc:
-            self.show_status(f"❌ Error deleting: {exc}", "error")
+            self.show_status(f"❌ {t('common.error_deleting', error=exc)}", "error")
 
     @work
     async def merge_videos(self):
         if len(self._videos) < 2:
-            self.show_status("⚠️ You need at least two videos to merge", "warning")
+            self.show_status(f"⚠️ {t('merger.need_two_videos')}", "warning")
             return
 
         out_dir = self._get_output_directory()
@@ -219,7 +242,8 @@ class MergerScreen(ScreenBase):
         success, error_msg = ensure_output_dir_verbose(out_dir)
         if not success:
             self.show_status(
-                f"❌ Could not create output directory: {error_msg}", "error"
+                f"❌ {t('common.could_not_create_output_dir', error=error_msg)}",
+                "error",
             )
             return
 
@@ -234,8 +258,8 @@ class MergerScreen(ScreenBase):
 
             self.progress_bar.display = True
             self.progress_bar.update(total=1, progress=0)
-            self.progress_label.update("🔄 Merging videos...")
-            self.show_status("🔄 Merging videos...", "success")
+            self.progress_label.update(f"🔄 {t('merger.merging')}")
+            self.show_status(f"🔄 {t('merger.merging')}", "success")
 
             cmd = build_concat_command(list_path, out_path)
 
@@ -245,11 +269,13 @@ class MergerScreen(ScreenBase):
             self.progress_label.update("")
 
             if success:
-                self.show_status(f"✅ Merge complete! Saved to: {out_path}", "success")
+                self.show_status(
+                    f"✅ {t('merger.merge_complete', path=out_path)}", "success"
+                )
             else:
-                self.show_status("❌ Merge failed", "error")
+                self.show_status(f"❌ {t('merger.merge_failed')}", "error")
         except Exception as exc:
-            self.show_status(f"❌ Error during merge: {exc}", "error")
+            self.show_status(f"❌ {t('merger.error_during_merge', error=exc)}", "error")
         finally:
             with contextlib.suppress(OSError):
                 os.remove(list_path)

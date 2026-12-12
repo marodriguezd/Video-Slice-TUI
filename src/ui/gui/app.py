@@ -2,6 +2,7 @@
 
 import customtkinter as ctk
 
+from i18n import init_locale, t
 from ui.gui.screens import ClipperGUI, CompressorGUI, HubGUI, MergerGUI, SplitterGUI
 
 
@@ -17,6 +18,7 @@ class VideoSliceGUIApp(ctk.CTk):
     }
 
     def __init__(self, start_tab: str | None = None, video_path: str | None = None):
+        init_locale()
         ctk.set_appearance_mode("dark")
         ctk.set_default_color_theme("blue")
         super().__init__()
@@ -67,7 +69,7 @@ class VideoSliceGUIApp(ctk.CTk):
         ).grid(row=0, column=0, padx=24, pady=(28, 5), sticky="w")
         ctk.CTkLabel(
             self.sidebar,
-            text="VIDEO WORKSPACE",
+            text=t("gui.workspace"),
             font=ctk.CTkFont(size=10, weight="bold"),
             text_color="#7e8797",
         ).grid(row=1, column=0, padx=25, pady=(0, 28), sticky="w")
@@ -90,7 +92,7 @@ class VideoSliceGUIApp(ctk.CTk):
 
         ctk.CTkLabel(
             self.sidebar,
-            text="FFmpeg powered",
+            text=t("gui.ffmpeg_powered"),
             font=ctk.CTkFont(size=11),
             text_color="#687181",
         ).grid(row=20, column=0, padx=24, pady=20, sticky="sw")
@@ -116,7 +118,7 @@ class VideoSliceGUIApp(ctk.CTk):
         self.page_title.grid(row=0, column=0, padx=20, pady=(15, 0), sticky="w")
         self.page_subtitle = ctk.CTkLabel(
             self.topbar,
-            text="Choose your media and export location",
+            text=t("gui.subtitle_hub"),
             font=ctk.CTkFont(size=12),
             text_color="#8993a3",
         )
@@ -138,11 +140,11 @@ class VideoSliceGUIApp(ctk.CTk):
         self.page_title.configure(text=name)
 
         subtitles = {
-            "Hub": "Choose your media and export location",
-            "Clipper": "Create precise clips from selected time ranges",
-            "Splitter": "Divide a video into consistent parts",
-            "Merger": "Arrange and combine multiple video files",
-            "Compressor": "Batch-compress or convert a queue of files",
+            "Hub": t("gui.subtitle_hub"),
+            "Clipper": t("gui.subtitle_clipper"),
+            "Splitter": t("gui.subtitle_splitter"),
+            "Merger": t("gui.subtitle_merger"),
+            "Compressor": t("gui.subtitle_compressor"),
         }
         self.page_subtitle.configure(text=subtitles[name])
         for button_name, button in self._nav_buttons.items():

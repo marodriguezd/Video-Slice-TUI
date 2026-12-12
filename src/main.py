@@ -15,27 +15,27 @@ Usage:
 import argparse
 import sys
 
+from i18n import init_locale, t
 from ui import VideoSliceApp
 
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="VideoSuite TUI - Clip, split, merge and compress videos"
+        description="VideoSuite TUI - " + t("cli.description_suffix")
     )
     parser.add_argument(
         "--tool",
         "-t",
         choices=["clipper", "splitter", "merger", "compressor"],
-        help="Start directly in the specified tool",
+        help=t("cli.tool_help"),
     )
-    parser.add_argument("--video", "-v", help="Video file path to load on startup")
-    parser.add_argument(
-        "--gui", "-g", action="store_true", help="Launch the GUI version"
-    )
+    parser.add_argument("--video", "-v", help=t("cli.video_help"))
+    parser.add_argument("--gui", "-g", action="store_true", help=t("cli.gui_help"))
     return parser.parse_args()
 
 
 def main():
+    init_locale()
     args = parse_args()
 
     tool = args.tool
@@ -49,29 +49,15 @@ def main():
             app.run()
         except ModuleNotFoundError as e:
             if e.name == "tkinter" or (e.name and e.name.startswith("_tkinter")):
-                print(
-                    "Error: the GUI needs Tkinter, a system package "
-                    "that pip cannot install.\n"
-                    "Fedora: sudo dnf install python3-tkinter\n"
-                    "Debian/Ubuntu: sudo apt install python3-tk\n"
-                    "Arch Linux: sudo pacman -S tk"
-                )
+                print(t("cli.tkinter_missing"))
             else:
-                print(
-                    "Error: GUI dependencies are missing. Run "
-                    "'.venv/bin/python -m pip install -r requirements.txt'.\n"
-                    f"Details: {e}"
-                )
+                print(t("cli.gui_deps_missing", error=e))
             sys.exit(1)
         except ImportError as e:
-            print(
-                "Error: GUI dependencies are missing. Run "
-                "'.venv/bin/python -m pip install -r requirements.txt'.\n"
-                f"Details: {e}"
-            )
+            print(t("cli.gui_deps_missing", error=e))
             sys.exit(1)
         except Exception as e:
-            print(f"Failed to launch GUI: {e}")
+            print(t("cli.gui_launch_failed", error=e))
             sys.exit(1)
     else:
         app = VideoSliceApp(start_tab=tool, video_path=video_path)

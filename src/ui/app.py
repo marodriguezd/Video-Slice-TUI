@@ -5,6 +5,7 @@ import shutil
 from textual.app import App, ComposeResult
 from textual.widgets import Footer, Header
 
+from i18n import init_locale, t
 from ui.screens import HubScreen
 
 
@@ -14,9 +15,9 @@ def check_ffmpeg_available() -> tuple[bool, str]:
     ffprobe = shutil.which("ffprobe")
 
     if not ffmpeg:
-        return False, "ffmpeg not found in PATH"
+        return False, t("app.ffmpeg_not_found")
     if not ffprobe:
-        return False, "ffprobe not found in PATH"
+        return False, t("app.ffprobe_not_found")
     return True, ""
 
 
@@ -32,11 +33,12 @@ class VideoSliceApp(App):
     """
 
     BINDINGS = [
-        ("q", "quit", "Quit"),
-        ("escape", "quit", "Quit"),
+        ("q", "quit", t("app.quit")),
+        ("escape", "quit", t("app.quit")),
     ]
 
     def __init__(self, start_tab: str = None, video_path: str = None, **kwargs):
+        init_locale()
         super().__init__(**kwargs)
         self.start_tab = start_tab
         self.start_video_path = video_path
@@ -54,8 +56,7 @@ class VideoSliceApp(App):
             available, error = check_ffmpeg_available()
             if not available:
                 self.notify(
-                    f"⚠️ FFmpeg Warning: {error}.\n"
-                    "Please install FFmpeg to use this application.",
+                    t("app.ffmpeg_warning", error=error),
                     severity="error",
                     timeout=20,
                 )

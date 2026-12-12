@@ -24,6 +24,7 @@ from textual.widgets import (
     Static,
 )
 
+from i18n import t
 from logic import (
     COMPRESSOR_OUTPUT_NAME,
     QUALITY_PROFILES,
@@ -68,34 +69,46 @@ class CompressorScreen(ScreenBase):
             yield Static("🗜️ MEDIA COMPRESSOR", classes="screen-title")
 
             with Vertical(classes="data-section"):
-                yield Static("📋 BATCH QUEUE", classes="section-header")
+                yield Static(t("compressor.batch_queue"), classes="section-header")
                 self.queue_table = DataTable()
-                self.queue_table.add_columns("Source file")
+                self.queue_table.add_columns(t("compressor.source_file"))
                 self.queue_table.cursor_type = "row"
                 yield self.queue_table
 
                 with Horizontal(classes="control-row"):
                     yield Button(
-                        "Add Files", id="comp_add_files_btn", variant="primary"
+                        t("compressor.add_files"),
+                        id="comp_add_files_btn",
+                        variant="primary",
                     )
                     yield Button(
-                        "Add Folder", id="comp_add_folder_btn", variant="primary"
+                        t("compressor.add_folder"),
+                        id="comp_add_folder_btn",
+                        variant="primary",
                     )
-                    yield Button("Remove Selected", id="comp_del_btn", variant="error")
-                    yield Button("Clear Queue", id="comp_clear_btn", variant="error")
+                    yield Button(
+                        t("common.remove_selected"),
+                        id="comp_del_btn",
+                        variant="error",
+                    )
+                    yield Button(
+                        t("compressor.clear_queue"),
+                        id="comp_clear_btn",
+                        variant="error",
+                    )
 
                 with Horizontal(classes="control-row"):
                     self.recursive_cb = Checkbox(
-                        "Include subfolders when adding a folder", value=True
+                        t("compressor.include_subfolders_long"), value=True
                     )
                     yield self.recursive_cb
 
             with Vertical(classes="settings-grid"):
                 with Vertical(classes="input-group"):
-                    yield Label("Output format")
+                    yield Label(t("compressor.output_format"))
                     self.format_select = Select(
                         [
-                            ("MP4 (recommended)", "mp4"),
+                            (t("compressor.format_mp4_recommended"), "mp4"),
                             ("MKV", "mkv"),
                             ("MOV", "mov"),
                             ("WEBM", "webm"),
@@ -105,37 +118,39 @@ class CompressorScreen(ScreenBase):
                     yield self.format_select
 
                 with Vertical(classes="input-group"):
-                    yield Label("Quality profile")
+                    yield Label(t("compressor.quality_profile"))
                     self.quality_select = Select(
                         [
-                            ("Highest quality (CRF 19)", "highest"),
-                            ("Balanced (CRF 23, default)", "balanced"),
-                            ("Smaller files (CRF 26)", "smaller"),
-                            ("Tiny files (CRF 30)", "tiny"),
+                            (t("compressor.quality_highest"), "highest"),
+                            (t("compressor.quality_balanced"), "balanced"),
+                            (t("compressor.quality_smaller"), "smaller"),
+                            (t("compressor.quality_tiny"), "tiny"),
                         ],
                         value="balanced",
                     )
                     yield self.quality_select
 
                 with Vertical(classes="input-group"):
-                    yield Label("Encoding speed preset")
+                    yield Label(t("compressor.speed_preset"))
                     self.preset_select = Select(
                         [
-                            ("fast", "fast"),
-                            ("medium (recommended)", "medium"),
-                            ("slow", "slow"),
+                            (t("compressor.preset_fast"), "fast"),
+                            (t("compressor.preset_medium"), "medium"),
+                            (t("compressor.preset_slow"), "slow"),
                         ],
                         value="medium",
                     )
                     yield self.preset_select
 
                 with Vertical(classes="input-group"):
-                    yield Label("Filename suffix")
+                    yield Label(t("compressor.filename_suffix"))
                     self.suffix_input = Input(value="_compressed")
                     yield self.suffix_input
 
             with Horizontal(classes="export-row"):
-                yield Button("START BATCH", id="export_btn", variant="success")
+                yield Button(
+                    t("compressor.start_batch"), id="export_btn", variant="success"
+                )
 
             with Vertical(classes="progress-section"):
                 self.progress_label = Static("")
@@ -158,14 +173,16 @@ class CompressorScreen(ScreenBase):
             self.queue_table.add_row(path)
             added += 1
         if added:
-            self.show_status(f"✅ Added {added} file(s) to the queue", "success")
+            self.show_status(
+                f"✅ {t('compressor.added_files', count=added)}", "success"
+            )
         else:
-            self.show_status("⚠️ No new supported media files added", "warning")
+            self.show_status(f"⚠️ {t('compressor.no_new_files')}", "warning")
 
     def delete_selected_file(self) -> None:
         try:
             if self.queue_table.row_count == 0:
-                self.show_status("⚠️ No files to remove", "warning")
+                self.show_status(f"⚠️ {t('compressor.no_files_remove')}", "warning")
                 return
             cursor_row = self.queue_table.cursor_row
             row = self.queue_table.get_row_at(cursor_row)
@@ -175,10 +192,15 @@ class CompressorScreen(ScreenBase):
             for path in self._queue:
                 self.queue_table.add_row(path)
             self.show_status(
-                f"🗑️ Removed: {os.path.basename(path_to_delete)}", "warning"
+                "🗑️ "
+                + t(
+                    "compressor.removed_file",
+                    name=os.path.basename(path_to_delete),
+                ),
+                "warning",
             )
         except Exception as exc:
-            self.show_status(f"❌ Error removing: {exc}", "error")
+            self.show_status(f"❌ {t('compressor.error_removing', error=exc)}", "error")
 
     def on_video_cleared(self) -> None:
         # The Hub's shared video was cleared; Compressor's own queue is
@@ -212,7 +234,7 @@ class CompressorScreen(ScreenBase):
                         self.add_files(found)
                     else:
                         self.show_status(
-                            "⚠️ No supported media files in that folder", "warning"
+                            f"⚠️ {t('compressor.no_media_in_folder')}", "warning"
                         )
 
             self.open_folder_dialog(handle_folder)
@@ -223,7 +245,7 @@ class CompressorScreen(ScreenBase):
         elif btn.id == "comp_clear_btn":
             self._queue = []
             self.queue_table.clear()
-            self.show_status("🗑️ Queue cleared", "warning")
+            self.show_status(f"🗑️ {t('compressor.queue_cleared')}", "warning")
 
         elif btn.id == "export_btn":
             self.compress_videos()
@@ -252,7 +274,7 @@ class CompressorScreen(ScreenBase):
     @work
     async def compress_videos(self) -> None:
         if not self._queue:
-            self.show_status("⚠️ Add source files to the queue first", "warning")
+            self.show_status(f"⚠️ {t('compressor.add_files_first')}", "warning")
             return
 
         out_format, quality_key, preset = self._selected_values()
@@ -271,7 +293,8 @@ class CompressorScreen(ScreenBase):
         success_dir, error_msg = ensure_output_dir_verbose(out_dir)
         if not success_dir:
             self.show_status(
-                f"❌ Could not create output directory: {error_msg}", "error"
+                f"❌ {t('common.could_not_create_output_dir', error=error_msg)}",
+                "error",
             )
             return
 
@@ -306,11 +329,24 @@ class CompressorScreen(ScreenBase):
                 percent = int(max(0, min(100, global_ratio * 100)))
                 self.progress_bar.update(progress=percent)
                 self.progress_label.update(
-                    f"🔄 {percent}% | {idx}/{total}: {os.path.basename(input_path)}"
+                    "🔄 "
+                    + t(
+                        "compressor.processing_percent",
+                        percent=percent,
+                        current=idx,
+                        total=total,
+                        name=os.path.basename(input_path),
+                    )
                 )
 
             self.progress_label.update(
-                f"🔄 Processing {idx}/{total}: {os.path.basename(input_path)}"
+                "🔄 "
+                + t(
+                    "compressor.processing",
+                    current=idx,
+                    total=total,
+                    name=os.path.basename(input_path),
+                )
             )
             success = await run_ffmpeg_with_progress(
                 cmd,
@@ -339,17 +375,28 @@ class CompressorScreen(ScreenBase):
 
         if failed == 0 and not_smaller == 0:
             self.show_status(
-                f"✅ Done! {completed}/{total} file(s) processed", "success"
+                "✅ " + t("compressor.done", completed=completed, total=total),
+                "success",
             )
         elif failed == 0:
             self.show_status(
-                f"✅ Done with notes: {completed}/{total} processed, "
-                f"{not_smaller} not smaller than source.",
+                "✅ "
+                + t(
+                    "compressor.done_with_notes",
+                    completed=completed,
+                    total=total,
+                    not_smaller=not_smaller,
+                ),
                 "warning",
             )
         else:
             self.show_status(
-                f"⚠️ Finished with errors. Success: {completed}, "
-                f"Failed: {failed}, Not smaller: {not_smaller}",
+                "⚠️ "
+                + t(
+                    "compressor.finished_with_errors",
+                    completed=completed,
+                    failed=failed,
+                    not_smaller=not_smaller,
+                ),
                 "warning",
             )

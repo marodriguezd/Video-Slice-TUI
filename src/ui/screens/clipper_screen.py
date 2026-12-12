@@ -15,6 +15,7 @@ from textual.widgets import (
     Static,
 )
 
+from i18n import t
 from logic import (
     CLIPPER_OUTPUT_NAME,
     Range,
@@ -58,36 +59,46 @@ class ClipperScreen(ScreenBase):
             yield Static("✂️ MEDIA CLIPPER", classes="screen-title")
 
             with Vertical(classes="times-section"):
-                yield Label("⏱️ Times", classes="section-header")
+                yield Label(t("clipper.times"), classes="section-header")
                 with Horizontal(classes="time-inputs"):
                     with Vertical(classes="input-group"):
-                        yield Label("⏱️ Start Time")
+                        yield Label(t("clipper.start_time"))
                         self.start_input = Input(placeholder="00:00:00")
                         yield self.start_input
 
                     with Vertical(classes="input-group"):
-                        yield Label("⏱️ End Time")
-                        self.end_input = Input(placeholder="End of video")
+                        yield Label(t("clipper.end_time"))
+                        self.end_input = Input(placeholder=t("clipper.end_placeholder"))
                         yield self.end_input
 
                     with Vertical(classes="input-group", id="add-btn-group"):
                         yield Label("")
-                        yield Button("Add Range", id="add_range_btn", variant="success")
+                        yield Button(
+                            t("clipper.add_range"),
+                            id="add_range_btn",
+                            variant="success",
+                        )
 
             with Vertical(classes="data-section"):
-                yield Static("📋 CLIP QUEUE", classes="section-header")
+                yield Static(t("clipper.clip_queue"), classes="section-header")
                 self.ranges_table = DataTable()
-                self.ranges_table.add_columns("#", "Start", "End", "Duration")
+                self.ranges_table.add_columns(
+                    "#", t("table.start"), t("table.end"), t("table.duration")
+                )
                 self.ranges_table.cursor_type = "row"
                 yield self.ranges_table
 
                 with Horizontal(classes="control-row"):
-                    yield Button("Remove Selected", id="del_btn", variant="error")
+                    yield Button(
+                        t("common.remove_selected"), id="del_btn", variant="error"
+                    )
 
             with Horizontal(classes="export-row"):
-                self.reencode_cb = Checkbox("Precise Cut (Slower)", value=False)
+                self.reencode_cb = Checkbox(t("common.precise_cut_slower"), value=False)
                 yield self.reencode_cb
-                yield Button("START EXPORT", id="export_btn", variant="success")
+                yield Button(
+                    t("common.start_export"), id="export_btn", variant="success"
+                )
 
             with Vertical(classes="progress-section"):
                 self.progress_label = Static("")
@@ -127,7 +138,7 @@ class ClipperScreen(ScreenBase):
         end = self.end_input.value.strip()
 
         if not start:
-            self.show_status("⚠️ You must specify start time", "warning")
+            self.show_status(f"⚠️ {t('clipper.start_required')}", "warning")
             return
 
         try:
@@ -135,17 +146,18 @@ class ClipperScreen(ScreenBase):
 
             if not end:
                 if self._video_duration is None:
-                    self.show_status(
-                        "⚠️ Specify end time or load video to use auto end", "warning"
-                    )
+                    self.show_status(f"⚠️ {t('clipper.auto_end_hint')}", "warning")
                     return
                 e = self._video_duration
-                self.show_status(f"ℹ️ Using auto end: {format_hhmmss(e)}", "warning")
+                self.show_status(
+                    f"ℹ️ {t('clipper.using_auto_end', time=format_hhmmss(e))}",
+                    "warning",
+                )
             else:
                 e = parse_time(end)
 
             if not self.video_path:
-                self.show_status("⚠️ Load a video first", "warning")
+                self.show_status(f"⚠️ {t('common.load_video_first')}", "warning")
                 return
 
             r = Range(s, e, self._next_idx)
@@ -159,19 +171,19 @@ class ClipperScreen(ScreenBase):
                 f"{int(r.duration())}s",
             )
 
-            self.show_status(f"✅ Range #{r.idx} added", "success")
+            self.show_status(f"✅ {t('clipper.range_added', idx=r.idx)}", "success")
 
             self.start_input.value = ""
             self.end_input.value = ""
             self.start_input.focus()
 
         except Exception as exc:
-            self.show_status(f"❌ Error: {exc}", "error")
+            self.show_status(f"❌ {t('common.error_detail', error=exc)}", "error")
 
     def delete_selected_range(self):
         try:
             if self.ranges_table.row_count == 0:
-                self.show_status("⚠️ No ranges to delete", "warning")
+                self.show_status(f"⚠️ {t('clipper.no_ranges_delete')}", "warning")
                 return
 
             cursor_row = self.ranges_table.cursor_row
@@ -189,10 +201,10 @@ class ClipperScreen(ScreenBase):
                     f"{int(r.duration())}s",
                 )
 
-            self.show_status(f"🗑️ Deleted range #{idx}", "warning")
+            self.show_status(f"🗑️ {t('clipper.range_deleted', idx=idx)}", "warning")
 
         except Exception as exc:
-            self.show_status(f"❌ Error deleting: {exc}", "error")
+            self.show_status(f"❌ {t('common.error_deleting', error=exc)}", "error")
 
     def _get_output_directory(self) -> str:
         """Get the output directory, either custom or default."""
@@ -203,17 +215,17 @@ class ClipperScreen(ScreenBase):
     @work
     async def export_clips(self):
         if not self.video_path:
-            self.show_status("⚠️ No video loaded", "warning")
+            self.show_status(f"⚠️ {t('common.no_video_loaded')}", "warning")
             return
 
         video_path = clean_video_path(self.video_path)
 
         if not os.path.exists(video_path):
-            self.show_status("❌ File not found for exporting", "error")
+            self.show_status(f"❌ {t('common.file_not_found_export')}", "error")
             return
 
         if not self._ranges:
-            self.show_status("⚠️ No ranges to export", "warning")
+            self.show_status(f"⚠️ {t('clipper.no_ranges_export')}", "warning")
             return
 
         out_dir = self._get_output_directory()
@@ -226,7 +238,8 @@ class ClipperScreen(ScreenBase):
         success, error_msg = ensure_output_dir_verbose(out_dir)
         if not success:
             self.show_status(
-                f"❌ Could not create output directory: {error_msg}", "error"
+                f"❌ {t('common.could_not_create_output_dir', error=error_msg)}",
+                "error",
             )
             return
 
@@ -235,9 +248,14 @@ class ClipperScreen(ScreenBase):
 
         self.progress_bar.display = True
         self.progress_bar.update(total=total, progress=0)
-        self.progress_label.update(f"🔄 Exporting 0/{total} clips...")
+        self.progress_label.update(
+            f"🔄 {t('common.exporting_progress', completed=0, total=total)}"
+        )
 
-        self.show_status(f"🚀 Starting export of {total} clips to {out_dir}", "success")
+        self.show_status(
+            f"🚀 {t('common.starting_export', total=total, out_dir=out_dir)}",
+            "success",
+        )
 
         completed = 0
         extension = os.path.splitext(video_path)[1] or ".mp4"
@@ -261,12 +279,20 @@ class ClipperScreen(ScreenBase):
             completed += 1
 
             self.progress_bar.update(progress=completed)
-            self.progress_label.update(f"🔄 Exporting {completed}/{total} clips...")
+            self.progress_label.update(
+                f"🔄 {t('common.exporting_progress', completed=completed, total=total)}"
+            )
 
         self.progress_bar.display = False
         self.progress_label.update("")
 
         self.show_status(
-            f"✅ Export complete: {completed}/{total} clips saved in {out_dir}",
+            "✅ "
+            + t(
+                "common.export_complete",
+                completed=completed,
+                total=total,
+                out_dir=out_dir,
+            ),
             "success",
         )

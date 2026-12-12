@@ -6,6 +6,7 @@ from tkinter import filedialog, messagebox
 
 import customtkinter as ctk
 
+from i18n import t
 from logic.ffmpeg_builder import MERGER_OUTPUT_NAME, build_concat_command
 from logic.ffmpeg_utils import run_ffmpeg
 from logic.output_utils import ensure_output_dir_verbose, get_output_directory
@@ -35,13 +36,13 @@ class MergerGUI(ctk.CTkFrame):
         self.controls_frame.grid(row=1, column=0, padx=20, pady=10, sticky="ew")
 
         self.add_button = ctk.CTkButton(
-            self.controls_frame, text="Add Media", command=self._add_media
+            self.controls_frame, text=t("common.add_media"), command=self._add_media
         )
         self.add_button.grid(row=0, column=0, padx=10, pady=10)
 
         self.clear_button = ctk.CTkButton(
             self.controls_frame,
-            text="Clear All",
+            text=t("common.clear_all"),
             fg_color="transparent",
             border_width=2,
             command=self._clear_media,
@@ -53,7 +54,7 @@ class MergerGUI(ctk.CTkFrame):
         # Queue Label
         self.queue_label = ctk.CTkLabel(
             self,
-            text="Videos to Merge (Order matters):",
+            text=t("merger.videos_to_merge"),
             font=ctk.CTkFont(weight="bold"),
         )
         self.queue_label.grid(row=2, column=0, padx=20, pady=(10, 0), sticky="sw")
@@ -66,7 +67,7 @@ class MergerGUI(ctk.CTkFrame):
         # Export Area
         self.export_button = ctk.CTkButton(
             self,
-            text="START MERGE",
+            text=t("merger.start_merge"),
             font=ctk.CTkFont(size=16, weight="bold"),
             height=40,
             command=self._start_merge,
@@ -77,7 +78,9 @@ class MergerGUI(ctk.CTkFrame):
         self.progress_bar.grid(row=5, column=0, padx=20, pady=(0, 5), sticky="ew")
         self.progress_bar.set(0)
 
-        self.status_label = ctk.CTkLabel(self, text="Ready", text_color="gray")
+        self.status_label = ctk.CTkLabel(
+            self, text=t("common.ready"), text_color="gray"
+        )
         self.status_label.grid(row=6, column=0, padx=20, pady=(0, 10))
 
         self.is_processing = False
@@ -87,15 +90,16 @@ class MergerGUI(ctk.CTkFrame):
         try:
             filenames = filedialog.askopenfilenames(
                 initialdir=initial_dir,
-                title="Select Video Files to Merge",
+                title=t("merger.select_files_to_merge"),
                 filetypes=(
-                    ("Video files", "*.mp4 *.mkv *.avi *.mov *.m4v"),
-                    ("all files", "*.*"),
+                    (t("common.video_files"), "*.mp4 *.mkv *.avi *.mov *.m4v"),
+                    (t("common.all_files"), "*.*"),
                 ),
             )
         except Exception as error:
             messagebox.showerror(
-                "File chooser error", f"Could not open the media picker:\n{error}"
+                t("common.file_chooser_error"),
+                t("common.media_picker_error", error=error),
             )
             return
         if filenames:
@@ -206,7 +210,7 @@ class MergerGUI(ctk.CTkFrame):
             return
 
         if len(self.media_list) < 2:
-            messagebox.showerror("Error", "At least two videos are required to merge.")
+            messagebox.showerror(t("common.error"), t("merger.need_two_videos_gui"))
             return
 
         # Use first video's directory for default output if not set
@@ -216,7 +220,10 @@ class MergerGUI(ctk.CTkFrame):
 
         success, err = ensure_output_dir_verbose(out_dir)
         if not success:
-            messagebox.showerror("Error", f"Could not create output directory: {err}")
+            messagebox.showerror(
+                t("common.error"),
+                t("common.could_not_create_output_dir", error=err),
+            )
             return
 
         out_path = os.path.join(out_dir, "merged_video.mp4")  # Default name
@@ -255,12 +262,12 @@ class MergerGUI(ctk.CTkFrame):
 
         try:
             cmd = build_concat_command(temp_list_path, out_path)
-            self.after(0, lambda: self._log("Merging videos..."))
+            self.after(0, lambda: self._log(t("merger.merging")))
             success = await run_ffmpeg(cmd, self._log, 0, out_path)
             if success:
-                self.after(0, lambda: self._log("Merge Finished!"))
+                self.after(0, lambda: self._log(t("merger.merge_finished")))
             else:
-                self.after(0, lambda: self._log("Merge Failed!"))
+                self.after(0, lambda: self._log(t("merger.merge_failed_gui")))
         finally:
             if os.path.exists(temp_list_path):
                 os.remove(temp_list_path)
@@ -272,6 +279,6 @@ class MergerGUI(ctk.CTkFrame):
         self.progress_bar.stop()
         self.progress_bar.configure(mode="determinate")
         self.progress_bar.set(1)
-        messagebox.showinfo("Success", "Merge completed successfully.")
-        self.status_label.configure(text="Ready")
+        messagebox.showinfo(t("common.success"), t("merger.merge_success"))
+        self.status_label.configure(text=t("common.ready"))
         self.progress_bar.set(0)

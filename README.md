@@ -19,6 +19,10 @@ Tired of complex GUI video editors or bloated software? VideoSuite TUI brings pr
 
 ## ✨ Key Features
 
+### 🌐 Interface languages
+
+The UI (TUI, desktop GUI and CLI) is available in **English** and **Español**. The language is taken from the saved `language` preference, falling back to your system locale; set `VIDEOSUITE_LANG=es` (or `en`) to force one.
+
 ### 🏠 Centralized Hub
 Managing your project starts here. Select your main video and define your global export route. The Hub acts as the command center, propagating your settings across all tools for a seamless experience.
 

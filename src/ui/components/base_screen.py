@@ -10,6 +10,7 @@ from textual.widgets import (
     Static,
 )
 
+from i18n import t
 from logic import clean_video_path, format_hhmmss, get_video_duration
 
 
@@ -195,18 +196,24 @@ class ScreenBase(Container):
         from ui.preferences import get_last_media_dir
 
         def fallback():
-            title = "Add media paths" if multi else "Enter media path"
+            title = (
+                t("dialog.add_media_paths") if multi else t("dialog.enter_media_path")
+            )
             prompt_for_path(self.app, title, callback, multi=multi)
 
         open_native_dialog(
             self.app,
             callback,
             mode="files" if multi else "file",
-            title="Select media files" if multi else "Select media file",
+            title=(
+                t("dialog.select_media_files")
+                if multi
+                else t("dialog.select_media_file")
+            ),
             initialdir=get_last_media_dir(),
             fallback=fallback,
             on_error=lambda message: self.show_status(
-                f"⚠️ {message}. Paste a path instead.", "warning", duration=8
+                t("dialog.paste_instead", message=message), "warning", duration=8
             ),
         )
 
@@ -219,10 +226,12 @@ class ScreenBase(Container):
             self.app,
             callback,
             mode="folder",
-            title="Select output folder",
-            fallback=lambda: prompt_for_path(self.app, "Enter output folder", callback),
+            title=t("dialog.select_output_folder"),
+            fallback=lambda: prompt_for_path(
+                self.app, t("dialog.enter_output_folder"), callback
+            ),
             on_error=lambda message: self.show_status(
-                f"⚠️ {message}. Paste a path instead.", "warning", duration=8
+                t("dialog.paste_instead", message=message), "warning", duration=8
             ),
         )
 
@@ -265,7 +274,7 @@ class ScreenBase(Container):
         path = clean_video_path(self.video_path)
 
         if not os.path.exists(path):
-            self.show_status(f"❌ File not found: {path}", "error")
+            self.show_status(f"❌ {t('status.file_not_found', path=path)}", "error")
             return
 
         duration = await get_video_duration(path)
@@ -276,11 +285,16 @@ class ScreenBase(Container):
         if duration is not None:
             self._video_duration = duration
             self.show_status(
-                f"✅ {os.path.basename(path)} loaded - {format_hhmmss(duration)}",
+                "✅ "
+                + t(
+                    "status.media_loaded",
+                    name=os.path.basename(path),
+                    duration=format_hhmmss(duration),
+                ),
                 "success",
             )
         else:
-            self.show_status("⚠️ Could not get media duration", "warning")
+            self.show_status(f"⚠️ {t('status.no_duration')}", "warning")
 
     def update_progress(self, current: int, total: int, label: str = ""):
         if hasattr(self, "progress_bar"):
